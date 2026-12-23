@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Studio Room Layout &amp; Walkway Clearance Calculator | RoomMath</title>
+  <meta name="description" content="Calculate whether your bed and desk fit comfortably in your studio or bedroom. Enter room dimensions in inches/feet or cm to get instant walkway clearance and a scaled floor plan." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="canonical" href="https://casefloorplan.github.io/calculator.html" />
+  <style>
+    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    .field input, .field select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.96rem; background: #fff; color: var(--text);
+    }
+    .result-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 18px 0; }
+    .result-box { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: #fcfcfa; }
+    .result-box .k { font-size: 0.82rem; color: var(--muted); }
+    .result-box .v { font-size: 1.35rem; font-weight: 800; margin: 4px 0; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .ok { background: #e3f4ec; color: #1d6342; }
+    .warn { background: #fff3db; color: #8c5a00; }
+    .bad { background: #fde8e8; color: #a12020; }
+    .unit-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+    .unit-toggle button { border: 0; background: #fff; padding: 7px 14px; font-size: 0.88rem; cursor: pointer; font-weight: 600; color: var(--muted); }
+    .unit-toggle button.active { background: var(--accent); color: #fff; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./">Room<span>Math</span></a>
+      <nav>
+        <a href="./">Guides</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article class="post">
+      <div class="post-meta">Free Interactive Tool · Instant Walkway Check</div>
+      <h1>Studio Room Layout &amp; Walkway Clearance Calculator</h1>
+      <p>Enter your room width, room length, bed size, and optional desk size. Instantly see whether your walkway meets comfortable standards—plus a scaled top-down preview.</p>
+
+      <div class="unit-toggle" role="tablist" aria-label="Unit switch">
+        <button id="btn-in" class="active" type="button" onclick="setUnit('in')">Inches (US)</button>
+        <button id="btn-cm" type="button" onclick="setUnit('cm')">Centimeters (cm)</button>
+      </div>
+
+      <div class="calc-grid">
+        <div class="field">
+          <label for="roomW">Room Width (<span class="u">in</span>)</label>
+          <input id="roomW" type="number" value="120" min="60" oninput="update()" />
+        </div>
+        <div class="field">
+          <label for="roomL">Room Length (<span class="u">in</span>)</label>
+          <input id="roomL" type="number" value="160" min="80" oninput="update()" />
+        </div>
+        <div class="field">
+          <label for="bedPreset">Bed Size</label>
+          <select id="bedPreset" onchange="applyPreset()">
+            <option value="38,75">Twin (38 × 75 in / 97 × 190 cm)</option>
+            <option value="54,75" selected>Full / Double (54 × 75 in / 137 × 190 cm)</option>
+            <option value="60,80">Queen (60 × 80 in / 152 × 203 cm)</option>
+            <option value="76,80">King (76 × 80 in / 193 × 203 cm)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="deskW">Desk Width (<span class="u">in</span>)</label>
+          <input id="deskW" type="number" value="44" min="0" oninput="update()" />
+        </div>
+        <div class="field">
+          <label for="deskD">Desk Depth (<span class="u">in</span>)</label>
+          <input id="deskD" type="number" value="22" min="0" oninput="update()" />
+        </div>
+      </div>
+
+      <div class="result-cards">
+        <div class="result-box">
+          <div class="k">Side Walkway (Bed ↔ Wall/Desk)</div>
+          <div class="v" id="sideGap">—</div>
+          <span class="badge" id="sideBadge">—</span>
+        </div>
+        <div class="result-box">
+          <div class="k">Foot Walkway (End of Bed ↔ Wall)</div>
+          <div class="v" id="footGap">—</div>
+          <span class="badge" id="footBadge">—</span>
+        </div>
+        <div class="result-box">
+          <div class="k">Bed Footprint % of Room</div>
+          <div class="v" id="bedPct">—</div>
+          <span class="badge" id="pctBadge">—</span>
+        </div>
+      </div>
+
+      <div class="diagram-box">
+        <svg id="plan" viewBox="0 0 560 320" width="540" role="img" aria-label="Scaled floor plan preview"></svg>
+        <div class="diagram-caption" id="planNote">Corner-tuck layout preview (scaled automatically to your inputs).</div>
+      </div>
+
+      <div class="note-box">
+        <strong>Rule of thumb:</strong> Aim for <strong>30 in (75 cm)+</strong> for main walkways, <strong>24 in (60 cm)+</strong> for chair pull-out or secondary paths, and keep <strong>6 in (15 cm)</strong> clear around radiators or vents. Read our full guide: <a href="posts/studio-bed-placement-dimensions.html">Studio Apartment Bed Placement: 3 Proven Layouts</a>.
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <a href="./">Guides</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy Policy</a>
+      </div>
+      <p style="margin:8px 0 0;">&copy; 2026 RoomMath.</p>
+    </div>
+  </footer>
+
+  <script>
+    let unit = 'in';
+    let bedW_in = 54, bedL_in = 75;
+    const toCm = v => v * 2.54;
+    const toIn = v => v / 2.54;
+
+    function fmt(inches) {
+      if (unit === 'in') return `${Math.round(inches)} in (${Math.round(toCm(inches))} cm)`;
+      return `${Math.round(toCm(inches))} cm (${Math.round(inches)} in)`;
+    }
+
+    function setUnit(next) {
+      if (next === unit) return;
+      const rw = parseFloat(document.getElementById('roomW').value) || 0;
+      const rl = parseFloat(document.getElementById('roomL').value) || 0;
+      const dw = parseFloat(document.getElementById('deskW').value) || 0;
+      const dd = parseFloat(document.getElementById('deskD').value) || 0;
+      if (next === 'cm') {
+        document.getElementById('roomW').value = Math.round(toCm(rw));
+        document.getElementById('roomL').value = Math.round(toCm(rl));
+        document.getElementById('deskW').value = Math.round(toCm(dw));
+        document.getElementById('deskD').value = Math.round(toCm(dd));
+      } else {
+        document.getElementById('roomW').value = Math.round(toIn(rw));
+        document.getElementById('roomL').value = Math.round(toIn(rl));
+        document.getElementById('deskW').value = Math.round(toIn(dw));
+        document.getElementById('deskD').value = Math.round(toIn(dd));
+      }
+      unit = next;
+      document.querySelectorAll('.u').forEach(el => el.textContent = unit);
+      document.getElementById('btn-in').classList.toggle('active', unit === 'in');
+      document.getElementById('btn-cm').classList.toggle('active', unit === 'cm');
+      update();
+    }
+
+    function applyPreset() {
+      const [w, l] = document.getElementById('bedPreset').value.split(',').map(Number);
+      bedW_in = w; bedL_in = l;
+      update();
+    }
+
+    function badge(el, gapIn, good, ok) {
+      if (gapIn >= good) { el.className = 'badge ok'; el.textContent = 'Comfortable'; }
+      else if (gapIn >= ok) { el.className = 'badge warn'; el.textContent = 'Tight but workable'; }
+      else { el.className = 'badge bad'; el.textContent = 'Too narrow'; }
+    }
+
+    function update() {
+      const rwRaw = parseFloat(document.getElementById('roomW').value) || 120;
+      const rlRaw = parseFloat(document.getElementById('roomL').value) || 160;
+      const dwRaw = Math.max(0, parseFloat(document.getElementById('deskW').value) || 0);
+      const ddRaw = Math.max(0, parseFloat(document.getElementById('deskD').value) || 0);
+
+      const rw = unit === 'in' ? rwRaw : toIn(rwRaw);
+      const rl = unit === 'in' ? rlRaw : toIn(rlRaw);
+      const dw = unit === 'in' ? dwRaw : toIn(dwRaw);
+      const dd = unit === 'in' ? ddRaw : toIn(ddRaw);
+
+      const sideGap = rw - bedW_in - (dw > 0 ? dd : 0);
+      const footGap = rl - bedL_in;
+      const pct = ((bedW_in * bedL_in) / Math.max(1, rw * rl)) * 100;
+
+      document.getElementById('sideGap').textContent = fmt(sideGap);
+      document.getElementById('footGap').textContent = fmt(footGap);
+      document.getElementById('bedPct').textContent = `${pct.toFixed(1)}%`;
+
+      badge(document.getElementById('sideBadge'), sideGap, 30, 20);
+      badge(document.getElementById('footBadge'), footGap, 30, 18);
+      const pEl = document.getElementById('pctBadge');
+      if (pct <= 30) { pEl.className = 'badge ok'; pEl.textContent = 'Balanced'; }
+      else if (pct <= 40) { pEl.className = 'badge warn'; pEl.textContent = 'Bed-heavy'; }
+      else { pEl.className = 'badge bad'; pEl.textContent = 'Very crowded'; }
+
+      const svg = document.getElementById('plan');
+      const pad = 28;
+      const scale = Math.min((560 - pad * 2) / rw, (320 - pad * 2) / rl);
+      const rWpx = rw * scale, rLpx = rl * scale;
+      const ox = (560 - rWpx) / 2, oy = (320 - rLpx) / 2;
+      const bWpx = Math.min(rWpx, bedW_in * scale), bLpx = Math.min(rLpx, bedL_in * scale);
+      const dWpx = Math.min(rWpx, dd * scale), dLpx = Math.min(rLpx, dw * scale);
+
+      let deskSvg = '';
+      if (dw > 0 && dd > 0) {
+        deskSvg = `<rect x="${ox + rWpx - dWpx}" y="${oy}" width="${dWpx}" height="${dLpx}" fill="#f6f5f0" stroke="#5c5c56" stroke-width="1.5"/>
+          <text x="${ox + rWpx - dWpx / 2}" y="${oy + dLpx / 2 + 4}" text-anchor="middle" font-size="11" fill="#1c1c1a">Desk</text>`;
+      }
+
+      svg.innerHTML = `
+        <rect x="${ox}" y="${oy}" width="${rWpx}" height="${rLpx}" fill="#fff" stroke="#1c1c1a" stroke-width="2.5"/>
+        <rect x="${ox}" y="${oy}" width="${bWpx}" height="${bLpx}" fill="#edf4f1" stroke="#2c5e4f" stroke-width="1.8"/>
+        <text x="${ox + bWpx / 2}" y="${oy + bLpx / 2 + 4}" text-anchor="middle" font-size="12" fill="#1c1c1a" font-weight="700">Bed</text>
+        ${deskSvg}
+        <text x="${ox + rWpx / 2}" y="${oy - 8}" text-anchor="middle" font-size="11" fill="#5c5c56" font-weight="600">Width: ${fmt(rw)}</text>
+        <text x="${ox + rWpx / 2}" y="${oy + rLpx + 18}" text-anchor="middle" font-size="11" fill="#5c5c56" font-weight="600">Length: ${fmt(rl)}</text>
+      `;
+      document.getElementById('planNote').textContent =
+        sideGap < 20
+          ? 'Warning: Side gap is tight. Try a smaller bed, moving the desk to the foot wall, or rotating the mattress.'
+          : 'Corner-tuck layout preview (bed top-left, desk along opposite wall).';
+    }
+    update();
+  </script>
+</body>
+</html>
