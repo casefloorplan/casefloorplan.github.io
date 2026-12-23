@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  // 실제 제휴 URL을 넣기 전까지는 빈 문자열('') 유지 -> 데드 링크 노출 방지
+  // Keep empty until a verified affiliate/Ko-fi URL is ready (prevents dead links)
   const AFFILIATE_URL = '';
   const SITE_WATERMARK = 'casefloorplan.github.io/arcade';
   const COOLDOWN_MS = 600;

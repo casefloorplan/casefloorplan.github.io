@@ -8,6 +8,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Blind 10.00s Stop — Can you stop at exactly 10.00s?" />
   <meta property="og:description" content="Screen blacks out after 3 seconds. Real millisecond error only." />
+  <link rel="canonical" href="https://casefloorplan.github.io/arcade/" />
   <meta property="og:url" content="https://casefloorplan.github.io/arcade/" />
   <meta property="og:image" content="https://casefloorplan.github.io/arcade/og-stop10.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -24,7 +25,7 @@
 <body>
   <div class="screen">
     <header class="topbar">
-      <a class="back-link" href="./" onclick="trackEvent('hub_back_click', { from: 'index' })">← More</a>
+      <span class="back-link" aria-hidden="true" style="visibility:hidden;">← More</span>
       <div class="mode-chips" role="group" aria-label="Target time">
         <button class="mode-chip" type="button" data-mode="5">5s</button>
         <button class="mode-chip active" type="button" data-mode="10">10s</button>
