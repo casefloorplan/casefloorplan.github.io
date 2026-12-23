@@ -4,28 +4,240 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free Studio Room Layout &amp; Walkway Clearance Calculator | RoomMath</title>
-  <meta name="description" content="Calculate whether your bed and desk fit comfortably in your studio or bedroom. Enter room dimensions in inches/feet or cm to get instant walkway clearance and a scaled floor plan." />
-  <link rel="stylesheet" href="styles.css" />
+  <meta name="description" content="Calculate whether your bed and desk fit comfortably in your studio or bedroom. Enter room dimensions in inches or cm for instant walkway clearance, chair pull-out check, bed rotation comparison, and a scaled floor plan." />
   <link rel="canonical" href="https://casefloorplan.github.io/calculator.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Studio Room Layout &amp; Walkway Clearance Calculator | RoomMath" />
+  <meta property="og:description" content="Check bed and desk fit, 24 in (60 cm) chair pull-out space, and bed rotation in a responsive scaled floor plan." />
+  <meta property="og:url" content="https://casefloorplan.github.io/calculator.html" />
+  <meta property="og:site_name" content="RoomMath" />
+  <link rel="stylesheet" href="styles.css" />
   <style>
-    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
-    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
-    .field input, .field select {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
-      font-size: 0.96rem; background: #fff; color: var(--text);
+    .calc-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 16px 0 20px;
+      padding: 12px 14px;
+      background: var(--accent-soft);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      color: var(--text);
     }
-    .result-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 18px 0; }
-    .result-box { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: #fcfcfa; }
-    .result-box .k { font-size: 0.82rem; color: var(--muted); }
-    .result-box .v { font-size: 1.35rem; font-weight: 800; margin: 4px 0; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .calc-summary strong { color: var(--accent); }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 10px;
+    }
+    .unit-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .unit-toggle button {
+      border: 0;
+      background: transparent;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .unit-toggle button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .unit-toggle button:focus-visible,
+    .action-btn:focus-visible,
+    .field input:focus-visible,
+    .field select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .action-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .action-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .action-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .action-btn.is-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+      margin: 14px 0 8px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.96rem;
+      background: #fff;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .field input[aria-invalid="true"] { border-color: #a12020; background: #fff9f9; }
+
+    .validation-msg {
+      min-height: 20px;
+      font-size: 0.84rem;
+      color: #a12020;
+      margin: 4px 0 10px;
+    }
+
+    .result-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .result-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: #fcfcfa;
+    }
+    .result-box .k { font-size: 0.8rem; color: var(--muted); line-height: 1.35; }
+    .result-box .v {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin: 5px 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
     .ok { background: #e3f4ec; color: #1d6342; }
     .warn { background: #fff3db; color: #8c5a00; }
     .bad { background: #fde8e8; color: #a12020; }
-    .unit-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
-    .unit-toggle button { border: 0; background: #fff; padding: 7px 14px; font-size: 0.88rem; cursor: pointer; font-weight: 600; color: var(--muted); }
-    .unit-toggle button.active { background: var(--accent); color: #fff; }
+
+    .compare-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 14px 0 18px;
+      background: #fafaf8;
+      font-size: 0.9rem;
+    }
+    .compare-box strong { color: var(--text); }
+
+    .plan-svg {
+      width: 100%;
+      height: auto;
+      max-width: 540px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0 20px;
+    }
+    .check-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fcfcfa;
+      font-size: 0.88rem;
+    }
+    .check-card strong { display: block; margin-bottom: 4px; color: var(--text); }
+
+    /* Reserved CLS-safe ad slot (leave commented/empty until AdSense approval) */
+    .ad-slot {
+      min-height: 90px;
+      margin: 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      background: #fafaf8;
+    }
+    .ad-slot[hidden] { display: none; }
+
+    .copy-feedback {
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 600;
+      min-height: 18px;
+      margin-top: 4px;
+    }
+
+    .faq-list dt { font-weight: 700; margin-top: 14px; color: var(--text); }
+    .faq-list dd { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; }
+
+    @media (max-width: 600px) {
+      .result-cards { grid-template-columns: 1fr 1fr; }
+      .controls-bar { align-items: stretch; }
+    }
+    @media (max-width: 420px) {
+      .result-cards { grid-template-columns: 1fr; }
+    }
   </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "RoomMath Studio Room Layout & Walkway Clearance Calculator",
+    "url": "https://casefloorplan.github.io/calculator.html",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "All",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Free interactive room layout calculator to check bed and desk clearance, 24 in (60 cm) chair pull-out space, and bed rotation in a scaled SVG floor plan."
+  }
+  </script>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XQZ2ZXN47J"></script>
   <script>
@@ -39,9 +251,9 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="./">Room<span>Math</span></a>
-      <nav>
+      <nav aria-label="Primary">
         <a href="./">Guides</a>
-        <a href="calculator.html">Calculator</a>
+        <a href="calculator.html" aria-current="page">Calculator</a>
         <a href="about.html">About</a>
         <a href="privacy.html">Privacy</a>
       </nav>
@@ -50,48 +262,67 @@
 
   <main class="wrap">
     <article class="post">
-      <div class="post-meta">Free Interactive Tool · Instant Walkway Check</div>
+      <div class="post-meta">Free Interactive Tool · Instant Clearance &amp; Chair Space Check</div>
       <h1>Studio Room Layout &amp; Walkway Clearance Calculator</h1>
-      <p>Enter your room width, room length, bed size, and optional desk size. Instantly see whether your walkway meets comfortable standards—plus a scaled top-down preview.</p>
+      <p>Enter your room dimensions, bed size, and optional desk size to check walkway clearance, chair pull-out room, bed rotation options, and potential furniture overlap on a scaled floor plan.</p>
 
-      <div class="unit-toggle" role="tablist" aria-label="Unit switch">
-        <button id="btn-in" class="active" type="button" onclick="setUnit('in')">Inches (US)</button>
-        <button id="btn-cm" type="button" onclick="setUnit('cm')">Centimeters (cm)</button>
+      <div class="calc-summary" aria-label="Ergonomic baseline standards">
+        <div><strong>Main Walkway:</strong> 30 in (76 cm)+ comfortable</div>
+        <div><strong>Chair Pull-Out:</strong> 24 in (61 cm)+ behind desk</div>
+        <div><strong>Radiator / Vent Gap:</strong> 6 in (15 cm) minimum</div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="unit-toggle" role="tablist" aria-label="Measurement unit">
+          <button id="btn-in" class="active" type="button" role="tab" aria-selected="true" onclick="setUnit('in')">Inches (in)</button>
+          <button id="btn-cm" type="button" role="tab" aria-selected="false" onclick="setUnit('cm')">Centimeters (cm)</button>
+        </div>
+        <div class="action-group">
+          <button id="btn-rotate" class="action-btn" type="button" aria-pressed="false" onclick="toggleRotate()">Rotate Bed 90°</button>
+          <button id="btn-copy" class="action-btn" type="button" onclick="copySummary()">Copy Summary</button>
+        </div>
       </div>
 
       <div class="calc-grid">
         <div class="field">
           <label for="roomW">Room Width (<span class="u">in</span>)</label>
-          <input id="roomW" type="number" value="120" min="60" oninput="update()" />
+          <input id="roomW" type="number" step="any" value="120" min="60" max="480" oninput="onInputChange('roomW')" />
         </div>
         <div class="field">
           <label for="roomL">Room Length (<span class="u">in</span>)</label>
-          <input id="roomL" type="number" value="160" min="80" oninput="update()" />
+          <input id="roomL" type="number" step="any" value="160" min="70" max="600" oninput="onInputChange('roomL')" />
         </div>
         <div class="field">
           <label for="bedPreset">Bed Size</label>
           <select id="bedPreset" onchange="applyPreset()">
-            <option value="38,75">Twin (38 × 75 in / 97 × 190 cm)</option>
-            <option value="54,75" selected>Full / Double (54 × 75 in / 137 × 190 cm)</option>
+            <option value="38,75">Twin (38 × 75 in / 97 × 191 cm)</option>
+            <option value="54,75" selected>Full / Double (54 × 75 in / 137 × 191 cm)</option>
             <option value="60,80">Queen (60 × 80 in / 152 × 203 cm)</option>
             <option value="76,80">King (76 × 80 in / 193 × 203 cm)</option>
           </select>
         </div>
         <div class="field">
-          <label for="deskW">Desk Width (<span class="u">in</span>)</label>
-          <input id="deskW" type="number" value="44" min="0" oninput="update()" />
+          <label for="deskW">Desk Length Along Wall (<span class="u">in</span>)</label>
+          <input id="deskW" type="number" step="any" value="44" min="0" max="240" oninput="onInputChange('deskW')" />
         </div>
         <div class="field">
           <label for="deskD">Desk Depth (<span class="u">in</span>)</label>
-          <input id="deskD" type="number" value="22" min="0" oninput="update()" />
+          <input id="deskD" type="number" step="any" value="22" min="0" max="60" oninput="onInputChange('deskD')" />
         </div>
       </div>
 
-      <div class="result-cards">
+      <div id="validationMsg" class="validation-msg" role="alert" aria-live="polite"></div>
+
+      <div class="result-cards" aria-live="polite">
         <div class="result-box">
-          <div class="k">Side Walkway (Bed ↔ Wall/Desk)</div>
+          <div class="k">Center Clearance (Bed ↔ Desk/Wall)</div>
           <div class="v" id="sideGap">—</div>
           <span class="badge" id="sideBadge">—</span>
+        </div>
+        <div class="result-box">
+          <div class="k">Chair Pull-Out Space (Need 24 in / 60 cm)</div>
+          <div class="v" id="chairGap">—</div>
+          <span class="badge" id="chairBadge">—</span>
         </div>
         <div class="result-box">
           <div class="k">Foot Walkway (End of Bed ↔ Wall)</div>
@@ -105,21 +336,60 @@
         </div>
       </div>
 
+      <div class="compare-box" id="compareBox">—</div>
+      <div class="copy-feedback" id="copyFeedback" aria-live="polite"></div>
+
       <div class="diagram-box">
-        <svg id="plan" viewBox="0 0 560 320" width="540" role="img" aria-label="Scaled floor plan preview"></svg>
-        <div class="diagram-caption" id="planNote">Corner-tuck layout preview (scaled automatically to your inputs).</div>
+        <svg id="plan" class="plan-svg" viewBox="0 0 560 360" role="img" aria-label="Scaled floor plan preview"></svg>
+        <div class="legend" aria-hidden="true">
+          <span class="legend-item"><span class="swatch" style="background:#edf4f1;border:1px solid #2c5e4f;"></span>Bed</span>
+          <span class="legend-item"><span class="swatch" style="background:#f6f5f0;border:1px solid #5c5c56;"></span>Desk</span>
+          <span class="legend-item"><span class="swatch" style="background:rgba(44,94,79,0.08);border:1px dashed #2c5e4f;"></span>24 in (60 cm) chair zone</span>
+          <span class="legend-item"><span class="swatch" style="background:rgba(161,32,32,0.2);border:1px dashed #a12020;"></span>Overlap warning</span>
+        </div>
+        <div class="diagram-caption" id="planNote">Corner-tuck layout preview (bed top-left, desk along opposite wall).</div>
       </div>
 
-      <div class="note-box">
-        <strong>Rule of thumb:</strong> Aim for <strong>30 in (75 cm)+</strong> for main walkways, <strong>24 in (60 cm)+</strong> for chair pull-out or secondary paths, and keep <strong>6 in (15 cm)</strong> clear around radiators or vents. Read our full guide: <a href="posts/studio-bed-placement-dimensions.html">Studio Apartment Bed Placement: 3 Proven Layouts</a>.
+      <h2>Before You Move Heavy Furniture</h2>
+      <div class="checklist-grid">
+        <div class="check-card">
+          <strong>Door Swing Arc</strong>
+          Measure your entry door and closet doors open at 90°. Keep door swing clear of the bed corner and desk chair.
+        </div>
+        <div class="check-card">
+          <strong>Window &amp; Curtains</strong>
+          Leave 4–6 in (10–15 cm) clearance if a bed or desk sits under a window so curtains and blinds hang cleanly.
+        </div>
+        <div class="check-card">
+          <strong>Outlets &amp; Heat Vents</strong>
+          Keep furniture at least 6 in (15 cm) away from radiators and baseboards, and check outlet locations before placing your desk.
+        </div>
       </div>
+
+      <!-- CLS-safe reserved slot (unhide only after ad network approval) -->
+      <div class="ad-slot" id="ad-slot-mid" hidden aria-hidden="true"></div>
+
+      <div class="note-box">
+        <strong>Next step:</strong> Compare 3 tested studio room configurations with real walkway numbers in our guide:
+        <a href="posts/studio-bed-placement-dimensions.html" onclick="trackEvent('guide_link_click', { destination: 'studio_bed_placement' })">Studio Apartment Bed Placement: 3 Proven Layouts</a>.
+      </div>
+
+      <h2>Quick FAQ</h2>
+      <dl class="faq-list">
+        <dt>Why does switching between inches and cm sometimes drift in other calculators?</dt>
+        <dd>If a tool rounds input boxes each time you toggle units, repeating the switch introduces error. RoomMath keeps a single high-precision internal inch state and only formats the inputs for display.</dd>
+        <dt>How much space do I really need behind a desk?</dt>
+        <dd>For sitting down and pushing a task chair back comfortably, plan for at least <strong>24 in (60 cm)</strong> behind the desk edge. If it doubles as your main walkway, aim for <strong>30–36 in (76–91 cm)</strong>.</dd>
+        <dt>When should I rotate the bed 90°?</dt>
+        <dd>In narrow rooms under about 105 in (267 cm) wide, placing the headboard on the side wall or tucking the long edge along the end wall can open a much wider central aisle—use the <em>Rotate Bed 90°</em> button above to compare.</dd>
+      </dl>
     </article>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
       <div>
-        <a href="./">Guides</a>
+        <a href="./" onclick="trackEvent('guide_link_click', { destination: 'guides_home' })">Guides</a>
         <a href="calculator.html">Calculator</a>
         <a href="about.html">About</a>
         <a href="privacy.html">Privacy Policy</a>
@@ -129,106 +399,332 @@
   </footer>
 
   <script>
-    let unit = 'in';
-    let bedW_in = 54, bedL_in = 75;
-    const toCm = v => v * 2.54;
-    const toIn = v => v / 2.54;
+    const IN_TO_CM = 2.54;
+    const CHAIR_ZONE_IN = 24; // ~61 cm realistic chair pull-out depth
+    const LIMITS_IN = {
+      roomW: [48, 600],
+      roomL: [48, 720],
+      deskW: [0, 240],
+      deskD: [0, 72]
+    };
+
+    // Single canonical internal state in inches (prevents repeated rounding drift)
+    const state = {
+      unit: 'in',
+      roomW_in: 120,
+      roomL_in: 160,
+      baseBedW_in: 54,
+      baseBedL_in: 75,
+      bedRotated: false,
+      deskW_in: 44, // length along the right wall (Y-axis in SVG)
+      deskD_in: 22  // depth projecting into the room from the right wall (X-axis in SVG)
+    };
+
+    const toCm = v => v * IN_TO_CM;
+    const toIn = v => v / IN_TO_CM;
+    const roundDisplay = (v, unit) => unit === 'cm' ? Math.round(v * 10) / 10 : Math.round(v * 10) / 10;
+
+    function trackEvent(name, params) {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', name, params || {});
+      }
+    }
+
+    let calcTimer = null;
+    function scheduleCalcEvent(sideGap, footGap) {
+      clearTimeout(calcTimer);
+      calcTimer = setTimeout(() => {
+        trackEvent('calculator_calculate', {
+          unit: state.unit,
+          bed_rotated: state.bedRotated,
+          side_gap_in: Math.round(sideGap),
+          foot_gap_in: Math.round(footGap)
+        });
+      }, 650);
+    }
 
     function fmt(inches) {
-      if (unit === 'in') return `${Math.round(inches)} in (${Math.round(toCm(inches))} cm)`;
-      return `${Math.round(toCm(inches))} cm (${Math.round(inches)} in)`;
+      const cm = Math.round(toCm(inches));
+      const inch = Math.round(inches);
+      return state.unit === 'in' ? `${inch} in (${cm} cm)` : `${cm} cm (${inch} in)`;
+    }
+
+    function fmtShort(inches) {
+      return state.unit === 'in' ? `${Math.round(inches)} in` : `${Math.round(toCm(inches))} cm`;
+    }
+
+    function getActiveBed() {
+      return state.bedRotated
+        ? { w: state.baseBedL_in, l: state.baseBedW_in }
+        : { w: state.baseBedW_in, l: state.baseBedL_in };
+    }
+
+    function syncInputDisplays() {
+      const fields = [
+        ['roomW', state.roomW_in, LIMITS_IN.roomW],
+        ['roomL', state.roomL_in, LIMITS_IN.roomL],
+        ['deskW', state.deskW_in, LIMITS_IN.deskW],
+        ['deskD', state.deskD_in, LIMITS_IN.deskD]
+      ];
+      for (const [id, inches, [minIn, maxIn]] of fields) {
+        const el = document.getElementById(id);
+        const val = state.unit === 'in' ? inches : toCm(inches);
+        el.value = String(roundDisplay(val, state.unit));
+        el.min = String(Math.round(state.unit === 'in' ? minIn : toCm(minIn)));
+        el.max = String(Math.round(state.unit === 'in' ? maxIn : toCm(maxIn)));
+      }
+      document.querySelectorAll('.u').forEach(el => { el.textContent = state.unit; });
+      const btnIn = document.getElementById('btn-in');
+      const btnCm = document.getElementById('btn-cm');
+      btnIn.classList.toggle('active', state.unit === 'in');
+      btnCm.classList.toggle('active', state.unit === 'cm');
+      btnIn.setAttribute('aria-selected', String(state.unit === 'in'));
+      btnCm.setAttribute('aria-selected', String(state.unit === 'cm'));
     }
 
     function setUnit(next) {
-      if (next === unit) return;
-      const rw = parseFloat(document.getElementById('roomW').value) || 0;
-      const rl = parseFloat(document.getElementById('roomL').value) || 0;
-      const dw = parseFloat(document.getElementById('deskW').value) || 0;
-      const dd = parseFloat(document.getElementById('deskD').value) || 0;
-      if (next === 'cm') {
-        document.getElementById('roomW').value = Math.round(toCm(rw));
-        document.getElementById('roomL').value = Math.round(toCm(rl));
-        document.getElementById('deskW').value = Math.round(toCm(dw));
-        document.getElementById('deskD').value = Math.round(toCm(dd));
-      } else {
-        document.getElementById('roomW').value = Math.round(toIn(rw));
-        document.getElementById('roomL').value = Math.round(toIn(rl));
-        document.getElementById('deskW').value = Math.round(toIn(dw));
-        document.getElementById('deskD').value = Math.round(toIn(dd));
+      if (next === state.unit) return;
+      state.unit = next;
+      syncInputDisplays();
+      trackEvent('calculator_unit_switch', { unit: next });
+      update(false);
+    }
+
+    function onInputChange(field) {
+      const el = document.getElementById(field);
+      const raw = parseFloat(el.value);
+      const key = `${field}_in`;
+      if (Number.isNaN(raw)) {
+        el.setAttribute('aria-invalid', 'true');
+        update(false);
+        return;
       }
-      unit = next;
-      document.querySelectorAll('.u').forEach(el => el.textContent = unit);
-      document.getElementById('btn-in').classList.toggle('active', unit === 'in');
-      document.getElementById('btn-cm').classList.toggle('active', unit === 'cm');
-      update();
+      const inches = state.unit === 'in' ? raw : toIn(raw);
+      const [minIn, maxIn] = LIMITS_IN[field];
+      const clamped = Math.min(maxIn, Math.max(minIn, inches));
+      el.setAttribute('aria-invalid', String(inches !== clamped));
+      state[key] = clamped;
+      update(true);
     }
 
     function applyPreset() {
       const [w, l] = document.getElementById('bedPreset').value.split(',').map(Number);
-      bedW_in = w; bedL_in = l;
-      update();
+      state.baseBedW_in = w;
+      state.baseBedL_in = l;
+      update(true);
     }
 
-    function badge(el, gapIn, good, ok) {
-      if (gapIn >= good) { el.className = 'badge ok'; el.textContent = 'Comfortable'; }
-      else if (gapIn >= ok) { el.className = 'badge warn'; el.textContent = 'Tight but workable'; }
-      else { el.className = 'badge bad'; el.textContent = 'Too narrow'; }
+    function toggleRotate() {
+      state.bedRotated = !state.bedRotated;
+      const btn = document.getElementById('btn-rotate');
+      btn.classList.toggle('is-active', state.bedRotated);
+      btn.setAttribute('aria-pressed', String(state.bedRotated));
+      btn.textContent = state.bedRotated ? 'Bed Rotated 90° ✓' : 'Rotate Bed 90°';
+      trackEvent('calculator_bed_rotate', { rotated: state.bedRotated });
+      update(true);
     }
 
-    function update() {
-      const rwRaw = parseFloat(document.getElementById('roomW').value) || 120;
-      const rlRaw = parseFloat(document.getElementById('roomL').value) || 160;
-      const dwRaw = Math.max(0, parseFloat(document.getElementById('deskW').value) || 0);
-      const ddRaw = Math.max(0, parseFloat(document.getElementById('deskD').value) || 0);
+    function setBadge(el, value, good, ok, labels) {
+      const [goodText, okText, badText] = labels || ['Comfortable', 'Tight but workable', 'Too narrow'];
+      if (value >= good) { el.className = 'badge ok'; el.textContent = goodText; }
+      else if (value >= ok) { el.className = 'badge warn'; el.textContent = okText; }
+      else { el.className = 'badge bad'; el.textContent = badText; }
+    }
 
-      const rw = unit === 'in' ? rwRaw : toIn(rwRaw);
-      const rl = unit === 'in' ? rlRaw : toIn(rlRaw);
-      const dw = unit === 'in' ? dwRaw : toIn(dwRaw);
-      const dd = unit === 'in' ? ddRaw : toIn(ddRaw);
+    function computeMetrics(roomW, roomL, bedW, bedL, deskW, deskD) {
+      const hasDesk = deskW > 0 && deskD > 0;
+      const sideGap = roomW - bedW - (hasDesk ? deskD : 0);
+      const footGap = roomL - bedL;
+      const deskVerticalEnd = hasDesk ? deskW : 0;
+      const bedOverflowsW = bedW > roomW;
+      const bedOverflowsL = bedL > roomL;
+      const deskOverflowsL = hasDesk && deskW > roomL;
+      const deskOverflowsW = hasDesk && deskD > roomW;
+      // Overlap check: bed sits at [0..bedW, 0..bedL], desk sits at [roomW-deskD..roomW, 0..deskW]
+      const overlapX = hasDesk ? Math.max(0, Math.min(bedW, roomW) - Math.max(0, roomW - deskD)) : 0;
+      const overlapY = hasDesk ? Math.max(0, Math.min(bedL, deskVerticalEnd)) : 0;
+      const overlaps = overlapX > 0.01 && overlapY > 0.01;
+      const bedPct = ((bedW * bedL) / Math.max(1, roomW * roomL)) * 100;
+      return { hasDesk, sideGap, footGap, overlaps, overlapX, overlapY, bedOverflowsW, bedOverflowsL, deskOverflowsL, deskOverflowsW, bedPct };
+    }
 
-      const sideGap = rw - bedW_in - (dw > 0 ? dd : 0);
-      const footGap = rl - bedL_in;
-      const pct = ((bedW_in * bedL_in) / Math.max(1, rw * rl)) * 100;
+    function buildSummaryText() {
+      const bed = getActiveBed();
+      const m = computeMetrics(state.roomW_in, state.roomL_in, bed.w, bed.l, state.deskW_in, state.deskD_in);
+      const lines = [
+        `RoomMath Layout Check`,
+        `- Room: ${fmt(state.roomW_in)} W × ${fmt(state.roomL_in)} L`,
+        `- Bed: ${fmt(bed.w)} × ${fmt(bed.l)}${state.bedRotated ? ' (rotated 90°)' : ''}`,
+        m.hasDesk ? `- Desk (right wall): ${fmt(state.deskW_in)} long × ${fmt(state.deskD_in)} deep` : `- Desk: None`,
+        `- Center clearance: ${fmt(m.sideGap)}`,
+        m.hasDesk ? `- Chair pull-out vs. 24 in (61 cm): ${m.sideGap >= CHAIR_ZONE_IN ? 'OK' : 'Short by ' + fmt(CHAIR_ZONE_IN - m.sideGap)}` : `- Foot walkway: ${fmt(m.footGap)}`,
+        `- Foot walkway: ${fmt(m.footGap)}`,
+        `- Bed footprint: ${m.bedPct.toFixed(1)}% of room`,
+        `Check yours: https://casefloorplan.github.io/calculator.html`
+      ];
+      return lines.join('\n');
+    }
 
-      document.getElementById('sideGap').textContent = fmt(sideGap);
-      document.getElementById('footGap').textContent = fmt(footGap);
-      document.getElementById('bedPct').textContent = `${pct.toFixed(1)}%`;
+    function copySummary() {
+      const text = buildSummaryText();
+      const fb = document.getElementById('copyFeedback');
+      const done = () => {
+        fb.textContent = 'Copied layout summary to clipboard.';
+        trackEvent('calculator_copy_summary', { unit: state.unit });
+        setTimeout(() => { fb.textContent = ''; }, 2400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          fb.textContent = 'Copy blocked by browser—select and copy manually.';
+        });
+      } else {
+        fb.textContent = 'Copy not supported in this browser.';
+      }
+    }
 
-      badge(document.getElementById('sideBadge'), sideGap, 30, 20);
-      badge(document.getElementById('footBadge'), footGap, 30, 18);
+    function update(fireEvent = true) {
+      const rw = state.roomW_in;
+      const rl = state.roomL_in;
+      const dw = state.deskW_in;
+      const dd = state.deskD_in;
+      const bed = getActiveBed();
+      const altBed = state.bedRotated
+        ? { w: state.baseBedW_in, l: state.baseBedL_in }
+        : { w: state.baseBedL_in, l: state.baseBedW_in };
+
+      const m = computeMetrics(rw, rl, bed.w, bed.l, dw, dd);
+      const alt = computeMetrics(rw, rl, altBed.w, altBed.l, dw, dd);
+
+      // Validation messages for extreme / invalid inputs
+      const warnings = [];
+      if (m.bedOverflowsW || m.bedOverflowsL) warnings.push('Bed exceeds room dimensions.');
+      if (m.deskOverflowsW || m.deskOverflowsL) warnings.push('Desk exceeds room dimensions.');
+      if (m.overlaps) warnings.push(`Bed and desk overlap by ${fmt(m.overlapX)} horizontally.`);
+      document.getElementById('validationMsg').textContent = warnings.join(' ');
+
+      // Result cards
+      document.getElementById('sideGap').textContent = fmt(m.sideGap);
+      setBadge(document.getElementById('sideBadge'), m.sideGap, 30, 20);
+
+      if (m.hasDesk) {
+        document.getElementById('chairGap').textContent = fmt(m.sideGap);
+        setBadge(document.getElementById('chairBadge'), m.sideGap, CHAIR_ZONE_IN, 18, ['Chair fits', 'Tight chair pull', 'No chair room']);
+      } else {
+        document.getElementById('chairGap').textContent = 'No desk';
+        const cEl = document.getElementById('chairBadge');
+        cEl.className = 'badge ok';
+        cEl.textContent = 'Skipped';
+      }
+
+      document.getElementById('footGap').textContent = fmt(m.footGap);
+      setBadge(document.getElementById('footBadge'), m.footGap, 30, 18);
+
+      document.getElementById('bedPct').textContent = `${m.bedPct.toFixed(1)}%`;
       const pEl = document.getElementById('pctBadge');
-      if (pct <= 30) { pEl.className = 'badge ok'; pEl.textContent = 'Balanced'; }
-      else if (pct <= 40) { pEl.className = 'badge warn'; pEl.textContent = 'Bed-heavy'; }
+      if (m.bedPct <= 30) { pEl.className = 'badge ok'; pEl.textContent = 'Balanced'; }
+      else if (m.bedPct <= 40) { pEl.className = 'badge warn'; pEl.textContent = 'Bed-heavy'; }
       else { pEl.className = 'badge bad'; pEl.textContent = 'Very crowded'; }
 
+      // Rotation comparison hint
+      const compareEl = document.getElementById('compareBox');
+      if (alt.sideGap > m.sideGap + 1 && !alt.bedOverflowsW && !alt.bedOverflowsL) {
+        compareEl.innerHTML = `<strong>Layout tip:</strong> Rotating the bed 90° widens the center clearance from <strong>${fmtShort(m.sideGap)}</strong> to <strong>${fmtShort(alt.sideGap)}</strong> (foot walkway becomes ${fmtShort(alt.footGap)}).`;
+      } else if (m.sideGap >= alt.sideGap + 1) {
+        compareEl.innerHTML = `<strong>Rotation check:</strong> Current orientation gives you <strong>${fmtShort(m.sideGap - alt.sideGap)}</strong> more center clearance than rotating the bed 90°.`;
+      } else {
+        compareEl.innerHTML = `<strong>Rotation check:</strong> Both bed orientations offer similar center clearance. Prioritize keeping the entry door swing and window unobstructed.`;
+      }
+
+      // Draw responsive scaled SVG floor plan (bed top-left, desk along right wall)
       const svg = document.getElementById('plan');
-      const pad = 28;
-      const scale = Math.min((560 - pad * 2) / rw, (320 - pad * 2) / rl);
-      const rWpx = rw * scale, rLpx = rl * scale;
-      const ox = (560 - rWpx) / 2, oy = (320 - rLpx) / 2;
-      const bWpx = Math.min(rWpx, bedW_in * scale), bLpx = Math.min(rLpx, bedL_in * scale);
-      const dWpx = Math.min(rWpx, dd * scale), dLpx = Math.min(rLpx, dw * scale);
+      const W = 560, H = 360;
+      const padX = 56, padY = 42;
+      const scale = Math.min((W - padX * 2) / rw, (H - padY * 2) / rl);
+      const rWpx = rw * scale;
+      const rLpx = rl * scale;
+      const ox = (W - rWpx) / 2;
+      const oy = (H - rLpx) / 2;
+
+      // Exact scaled positions (clamped only for drawing rectangle bounds while overlap/warning stays exact)
+      const bWpx = Math.max(0, Math.min(rWpx, bed.w * scale));
+      const bLpx = Math.max(0, Math.min(rLpx, bed.l * scale));
 
       let deskSvg = '';
-      if (dw > 0 && dd > 0) {
-        deskSvg = `<rect x="${ox + rWpx - dWpx}" y="${oy}" width="${dWpx}" height="${dLpx}" fill="#f6f5f0" stroke="#5c5c56" stroke-width="1.5"/>
-          <text x="${ox + rWpx - dWpx / 2}" y="${oy + dLpx / 2 + 4}" text-anchor="middle" font-size="11" fill="#1c1c1a">Desk</text>`;
+      let chairZoneSvg = '';
+      let overlapSvg = '';
+      let gapLineSvg = '';
+
+      if (m.hasDesk) {
+        // Desk sits flush against right wall: width along X = deskD, length along Y = deskW
+        const dDepthPx = Math.max(0, Math.min(rWpx, dd * scale));
+        const dLenPx = Math.max(0, Math.min(rLpx, dw * scale));
+        const dx = ox + rWpx - dDepthPx;
+        const dy = oy;
+
+        // Chair pull-out zone (24 in / ~61 cm extending left from the desk face)
+        const chairPx = Math.min(dx - ox, CHAIR_ZONE_IN * scale);
+        if (chairPx > 4) {
+          chairZoneSvg = `<rect x="${dx - chairPx}" y="${dy}" width="${chairPx}" height="${dLenPx}" fill="rgba(44,94,79,0.08)" stroke="#2c5e4f" stroke-width="1" stroke-dasharray="4 3"/>`;
+        }
+
+        deskSvg = `
+          <rect x="${dx}" y="${dy}" width="${dDepthPx}" height="${dLenPx}" fill="#f6f5f0" stroke="#5c5c56" stroke-width="1.6"/>
+          ${dDepthPx >= 26 && dLenPx >= 22 ? `<text x="${dx + dDepthPx / 2}" y="${dy + dLenPx / 2 + 4}" text-anchor="middle" font-size="11" fill="#1c1c1a" font-weight="600">Desk</text>` : ''}
+        `;
+
+        if (m.overlaps) {
+          const ovX1 = Math.max(ox, dx);
+          const ovX2 = Math.min(ox + bWpx, ox + rWpx);
+          const ovY2 = Math.min(oy + bLpx, dy + dLenPx);
+          if (ovX2 > ovX1 && ovY2 > oy) {
+            overlapSvg = `<rect x="${ovX1}" y="${oy}" width="${ovX2 - ovX1}" height="${ovY2 - oy}" fill="rgba(161,32,32,0.22)" stroke="#a12020" stroke-width="1.5" stroke-dasharray="4 2"/>`;
+          }
+        } else if (m.sideGap > 0) {
+          const gapY = oy + Math.min(bLpx, dLenPx) / 2;
+          const x1 = ox + bWpx;
+          const x2 = dx;
+          gapLineSvg = `
+            <line x1="${x1}" y1="${gapY}" x2="${x2}" y2="${gapY}" stroke="#2c5e4f" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <text x="${(x1 + x2) / 2}" y="${gapY - 6}" text-anchor="middle" font-size="10" fill="#1d6342" font-weight="700">${fmtShort(m.sideGap)}</text>
+          `;
+        }
+      } else if (m.sideGap > 0) {
+        const gapY = oy + bLpx / 2;
+        gapLineSvg = `
+          <line x1="${ox + bWpx}" y1="${gapY}" x2="${ox + rWpx}" y2="${gapY}" stroke="#2c5e4f" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <text x="${ox + (bWpx + rWpx) / 2}" y="${gapY - 6}" text-anchor="middle" font-size="10" fill="#1d6342" font-weight="700">${fmtShort(m.sideGap)}</text>
+        `;
       }
+
+      svg.setAttribute(
+        'aria-label',
+        `Scaled floor plan: room ${fmt(rw)} wide by ${fmt(rl)} long, bed ${fmt(bed.w)} by ${fmt(bed.l)}, center clearance ${fmt(m.sideGap)}.`
+      );
 
       svg.innerHTML = `
         <rect x="${ox}" y="${oy}" width="${rWpx}" height="${rLpx}" fill="#fff" stroke="#1c1c1a" stroke-width="2.5"/>
         <rect x="${ox}" y="${oy}" width="${bWpx}" height="${bLpx}" fill="#edf4f1" stroke="#2c5e4f" stroke-width="1.8"/>
-        <text x="${ox + bWpx / 2}" y="${oy + bLpx / 2 + 4}" text-anchor="middle" font-size="12" fill="#1c1c1a" font-weight="700">Bed</text>
+        <text x="${ox + bWpx / 2}" y="${oy + bLpx / 2 - 2}" text-anchor="middle" font-size="12" fill="#1c1c1a" font-weight="700">Bed</text>
+        <text x="${ox + bWpx / 2}" y="${oy + bLpx / 2 + 13}" text-anchor="middle" font-size="10" fill="#5c5c56">${fmtShort(bed.w)} × ${fmtShort(bed.l)}</text>
+        ${chairZoneSvg}
         ${deskSvg}
-        <text x="${ox + rWpx / 2}" y="${oy - 8}" text-anchor="middle" font-size="11" fill="#5c5c56" font-weight="600">Width: ${fmt(rw)}</text>
-        <text x="${ox + rWpx / 2}" y="${oy + rLpx + 18}" text-anchor="middle" font-size="11" fill="#5c5c56" font-weight="600">Length: ${fmt(rl)}</text>
+        ${overlapSvg}
+        ${gapLineSvg}
+        <text x="${ox + rWpx / 2}" y="${oy - 12}" text-anchor="middle" font-size="11" fill="#5c5c56" font-weight="600">Width: ${fmt(rw)}</text>
+        <text x="${ox + rWpx / 2}" y="${oy + rLpx + 20}" text-anchor="middle" font-size="11" fill="#5c5c56" font-weight="600">Length: ${fmt(rl)}</text>
       `;
-      document.getElementById('planNote').textContent =
-        sideGap < 20
-          ? 'Warning: Side gap is tight. Try a smaller bed, moving the desk to the foot wall, or rotating the mattress.'
+
+      document.getElementById('planNote').textContent = m.overlaps
+        ? 'Overlap detected: reduce desk depth, rotate the bed 90°, or place the desk on the foot wall.'
+        : (m.hasDesk && m.sideGap < CHAIR_ZONE_IN)
+          ? 'Center aisle is narrower than the 24 in (61 cm) chair pull-out standard. Try rotating the bed or choosing a shallower desk.'
           : 'Corner-tuck layout preview (bed top-left, desk along opposite wall).';
+
+      if (fireEvent) scheduleCalcEvent(m.sideGap, m.footGap);
     }
-    update();
+
+    syncInputDisplays();
+    update(false);
   </script>
 </body>
 </html>
