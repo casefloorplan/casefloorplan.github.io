@@ -174,6 +174,7 @@ a { color: inherit; text-decoration: none; }
   font-weight: 800;
   margin-top: 10px;
 }
+.badge[hidden] { display: none; }
 .badge.good { background: var(--good-bg); color: var(--good); }
 .badge.warn { background: var(--warn-bg); color: var(--warn); }
 .badge.bad { background: var(--bad-bg); color: var(--bad); }
@@ -221,6 +222,7 @@ a { color: inherit; text-decoration: none; }
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+.btn-split[hidden] { display: none; }
 .btn {
   appearance: none;
   border: 0;
