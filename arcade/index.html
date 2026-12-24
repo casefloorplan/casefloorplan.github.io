@@ -82,11 +82,41 @@
 
       <div class="next-line">
         <span>Next game: Unsubscribe Hell</span>
-        <span>Coming soon</span>
+        <a href="./exit-hell.html" style="color:var(--text);font-weight:800;text-decoration:underline;" onclick="trackEvent('toy_click', { from: 'stop10_result', toy: 'exit_hell' })">Play now →</a>
       </div>
 
       <!-- CLS-safe reserved ad slot (hidden until ad network approval) -->
       <div class="ad-slot" id="ad-slot-stop10" hidden aria-hidden="true"></div>
+    </section>
+
+    <section class="more-toys" aria-labelledby="moreToysTitle">
+      <h2 class="more-toys-title" id="moreToysTitle">More tiny toys</h2>
+      <div class="more-toys-grid">
+        <a class="toy-card" href="./exit-hell.html" onclick="trackEvent('toy_click', { from: 'hub', toy: 'exit_hell' })">
+          <span class="toy-icon" aria-hidden="true">🚪</span>
+          <span class="toy-body">
+            <span class="toy-name">Unsubscribe Hell</span>
+            <span class="toy-desc">5-step fake cancel parody. Dodge the dark patterns and escape FakeFlix.</span>
+          </span>
+          <span class="toy-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="toy-card" href="./circle.html" onclick="trackEvent('toy_click', { from: 'hub', toy: 'circle' })">
+          <span class="toy-icon" aria-hidden="true">⭕</span>
+          <span class="toy-body">
+            <span class="toy-name">Perfect Circle</span>
+            <span class="toy-desc">Draw one loop. Get a real geometry score from your stroke.</span>
+          </span>
+          <span class="toy-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="toy-card" href="./scroll-receipt.html" onclick="trackEvent('toy_click', { from: 'hub', toy: 'scroll_receipt' })">
+          <span class="toy-icon" aria-hidden="true">🧾</span>
+          <span class="toy-body">
+            <span class="toy-name">Scroll Time Receipt</span>
+            <span class="toy-desc">Turn your daily screen time into a lifetime thermal receipt.</span>
+          </span>
+          <span class="toy-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
     </section>
 
     <footer style="margin-top:auto;padding-top:12px;text-align:center;font-size:0.75rem;color:var(--muted);">

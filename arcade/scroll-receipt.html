@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Scroll Time Receipt — Your Daily Scroll as a Lifetime Receipt</title>
+  <meta name="description" content="Turn your daily screen-time habits into a lifetime thermal receipt. Move four sliders and see total days of life, awake days (16h day), and books, movies, or 5 km walks it equals. Free, no login, no ads." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#f1f0ea" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Scroll Time Receipt — Print your lifetime scroll total" />
+  <meta property="og:description" content="Daily scroll becomes days of your life on one thermal receipt. Real arithmetic, 4:5 PNG share card." />
+  <link rel="canonical" href="https://casefloorplan.github.io/arcade/scroll-receipt.html" />
+  <meta property="og:url" content="https://casefloorplan.github.io/arcade/scroll-receipt.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XQZ2ZXN47J"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XQZ2ZXN47J');
+  </script>
+  <style>
+    :root {
+      --bg: #f1f0ea;
+      --surface: #ffffff;
+      --fill: #e9e7de;
+      --text: #151618;
+      --muted: #5d6168;
+      --border: #dcdad0;
+      --accent: #17191d;
+      --on-accent: #ffffff;
+      --track: #e2e0d6;
+      --paper: #fffdf7;
+      --paper-ink: #151618;
+      --paper-soft: #5b5f66;
+      --paper-rule: #9c9c97;
+      --good: #16794c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #101114;
+        --surface: #1a1c21;
+        --fill: rgba(255, 255, 255, 0.08);
+        --text: #f3f4f6;
+        --muted: #b0b5bf;
+        --border: #2b2e36;
+        --accent: #f3f4f6;
+        --on-accent: #111215;
+        --track: rgba(255, 255, 255, 0.14);
+        --good: #5dd39e;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+
+    .screen {
+      min-height: 100dvh;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px 16px calc(28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 44px;
+      padding: 4px 0;
+      gap: 8px;
+    }
+    .back-link {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 8px 10px;
+      margin-left: -10px;
+      border-radius: 10px;
+    }
+    .back-link:active { background: var(--fill); }
+    .pill {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .page-title {
+      margin: 2px 0 4px;
+      font-size: clamp(1.55rem, 6.4vw, 1.9rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      text-align: center;
+    }
+    .page-sub {
+      margin: 0 0 14px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .controls-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .ctrl { display: flex; flex-direction: column; gap: 2px; }
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .ctrl-head output {
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .ctrl.years {
+      margin-top: 3px;
+      padding-top: 11px;
+      border-top: 1px dashed var(--border);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 32px;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent) 0 var(--pct, 0%), var(--track) var(--pct, 0%) 100%);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      margin-top: -8px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--surface);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--track);
+    }
+    input[type="range"]::-moz-range-progress {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--surface);
+    }
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 12px;
+    }
+    .fine {
+      margin: 0;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Thermal receipt */
+    .receipt-wrap { margin: 18px 0 6px; padding: 0 2px; }
+    .receipt {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      margin: 0 auto;
+      background: var(--paper);
+      color: var(--paper-ink);
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: clamp(0.75rem, 3.5vw, 0.88rem);
+      line-height: 1.5;
+      padding: 20px 16px 24px;
+      border-radius: 2px 2px 0 0;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16), 0 2px 0 rgba(0, 0, 0, 0.04);
+    }
+    .receipt::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -8px;
+      height: 8px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' viewBox='0 0 16 8'%3E%3Cpath d='M0 0h16L8 8Z' fill='%23fffdf7'/%3E%3C/svg%3E") repeat-x center / 16px 8px;
+    }
+    .r-title {
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.12rem;
+      letter-spacing: 0.02em;
+    }
+    .r-sub {
+      text-align: center;
+      font-size: 0.64rem;
+      letter-spacing: 0.12em;
+      color: var(--paper-soft);
+      margin-top: 2px;
+    }
+    .r-dash {
+      border-top: 1.5px dashed var(--paper-rule);
+      margin: 10px 0;
+      height: 0;
+    }
+    .r-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .r-row > span:first-child { min-width: 0; }
+    .r-val {
+      white-space: nowrap;
+      text-align: right;
+      font-weight: 700;
+    }
+    .r-head {
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--paper-soft);
+      margin-bottom: 2px;
+    }
+    .r-total .r-val { font-size: 1.05rem; font-weight: 800; }
+    .r-block { margin: 2px 0 4px; }
+    .r-cap {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #44484f;
+    }
+    .r-big {
+      font-size: clamp(1.15rem, 5vw, 1.4rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .r-note {
+      font-size: 0.66rem;
+      line-height: 1.45;
+      color: var(--paper-soft);
+      margin-top: 2px;
+    }
+    .r-sec-head {
+      text-align: center;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      margin-bottom: 4px;
+    }
+    .r-barcode { margin: 2px 0 4px; }
+    .r-barcode canvas {
+      display: block;
+      width: 100%;
+      max-width: 264px;
+      height: auto;
+      margin: 0 auto;
+    }
+    .r-code {
+      text-align: center;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--paper-soft);
+    }
+    .r-foot {
+      text-align: center;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      color: var(--paper-soft);
+      margin-top: 8px;
+    }
+
+    .actions {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn {
+      appearance: none;
+      border: 0;
+      min-height: 52px;
+      width: 100%;
+      padding: 0 14px;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--fill);
+      color: var(--text);
+      touch-action: manipulation;
+      transition: transform 100ms ease-out;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary { background: var(--accent); color: var(--on-accent); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .feedback {
+      min-height: 18px;
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--good);
+      text-align: center;
+    }
+
+    .card-wrap { margin-top: 18px; text-align: center; }
+    .card-wrap[hidden] { display: none; }
+    .canvas-preview {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      display: block;
+      margin: 0 auto;
+      background: #111318;
+    }
+    .save-hint {
+      margin: 8px 0 10px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .btn-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-split .btn { font-size: clamp(0.74rem, 3.4vw, 0.86rem); padding: 0 6px; white-space: nowrap; }
+    .btn-split[hidden] { display: none; }
+
+    .math-box {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .math-box summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--text);
+      font-size: 0.86rem;
+    }
+    .math-box ul {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      line-height: 1.5;
+    }
+    .math-box strong { color: var(--text); }
+
+    footer {
+      margin-top: auto;
+      padding-top: 20px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    footer a { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="screen">
+    <header class="topbar">
+      <a class="back-link" href="./">← Arcade</a>
+      <span class="pill">Estimate only</span>
+    </header>
+
+    <h1 class="page-title">Scroll Time Receipt</h1>
+    <p class="page-sub">Move the sliders. Your daily habit prints out as a lifetime receipt.</p>
+
+    <section class="controls-card" aria-label="Daily habit inputs">
+      <div class="ctrl">
+        <div class="ctrl-head">
+          <label for="shortVideos">Short Videos</label>
+          <output id="outShort" for="shortVideos">1h 30m</output>
+        </div>
+        <input type="range" id="shortVideos" min="0" max="360" step="5" value="90" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head">
+          <label for="socialFeeds">Social Feeds</label>
+          <output id="outSocial" for="socialFeeds">45m</output>
+        </div>
+        <input type="range" id="socialFeeds" min="0" max="360" step="5" value="45" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head">
+          <label for="streaming">Streaming</label>
+          <output id="outStream" for="streaming">1h</output>
+        </div>
+        <input type="range" id="streaming" min="0" max="360" step="5" value="60" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head">
+          <label for="gaming">Gaming</label>
+          <output id="outGaming" for="gaming">30m</output>
+        </div>
+        <input type="range" id="gaming" min="0" max="360" step="5" value="30" />
+      </div>
+      <div class="ctrl years">
+        <div class="ctrl-head">
+          <label for="years">Years of habit</label>
+          <output id="outYears" for="years">3 years</output>
+        </div>
+        <input type="range" id="years" min="1" max="20" step="1" value="3" />
+      </div>
+      <p class="fine">Minutes per day, every day. Nothing is sent anywhere — the math runs in this page.</p>
+    </section>
+
+    <section class="receipt-wrap" aria-label="Live receipt preview">
+      <div class="receipt" id="receipt">
+        <div class="r-title">SCROLL TIME RECEIPT</div>
+        <div class="r-sub">LIFETIME SCREEN-TIME ESTIMATE</div>
+        <div class="r-dash"></div>
+
+        <div class="r-row r-head"><span>ITEM</span><span>PER DAY</span></div>
+        <div class="r-row"><span>Short Videos</span><span class="r-val" id="rShort">1h 30m</span></div>
+        <div class="r-row"><span>Social Feeds</span><span class="r-val" id="rSocial">45m</span></div>
+        <div class="r-row"><span>Streaming</span><span class="r-val" id="rStream">1h</span></div>
+        <div class="r-row"><span>Gaming</span><span class="r-val" id="rGaming">30m</span></div>
+        <div class="r-dash"></div>
+
+        <div class="r-row r-total"><span>DAILY TOTAL</span><strong class="r-val" id="rDaily">3h 45m</strong></div>
+        <div class="r-row r-total"><span>YEARLY TOTAL</span><strong class="r-val" id="rYearly">1,369 hrs</strong></div>
+        <div class="r-dash"></div>
+
+        <div class="r-block">
+          <div class="r-row">
+            <span class="r-cap">TOTAL DAYS OF LIFE</span>
+            <strong class="r-val r-big" id="rTotalDays">171.1 days</strong>
+          </div>
+          <div class="r-note" id="rTotalNote">225 min/day × 365 × 3 yr = 4,106 hrs ÷ 24h</div>
+        </div>
+
+        <div class="r-block">
+          <div class="r-row">
+            <span class="r-cap">AWAKE DAYS (16H DAY)</span>
+            <strong class="r-val r-big" id="rAwakeDays">256.6 days</strong>
+          </div>
+          <div class="r-note">Awake day = 16 hours awake (24h minus 8h sleep). This is how many full awake days your habit equals.</div>
+        </div>
+
+        <div class="r-dash"></div>
+        <div class="r-sec-head">COULD HAVE BEEN</div>
+        <div class="r-row"><span>Books (~8 hrs each)</span><span class="r-val" id="rBooks">513 books</span></div>
+        <div class="r-row"><span>Movies (2 hrs each)</span><span class="r-val" id="rMovies">2,053 movies</span></div>
+        <div class="r-row"><span>5 km walks (1 hr each)</span><span class="r-val" id="rWalks">4,106 walks</span></div>
+        <div class="r-dash"></div>
+
+        <div class="r-barcode">
+          <canvas id="barcodeCanvas" width="528" height="72" aria-hidden="true"></canvas>
+        </div>
+        <div class="r-code" id="rCode">ST-20261224-3Y</div>
+        <div class="r-foot">ESTIMATE ONLY · NO LOGIN · NO ADS</div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="btn primary" id="generateBtn" type="button">Issue Result Card</button>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+    </div>
+
+    <section class="card-wrap" id="cardWrap" hidden>
+      <canvas id="cardCanvas" class="canvas-preview" width="720" height="900" aria-label="Shareable 4:5 result card"></canvas>
+      <p class="save-hint">On mobile in-app browsers, press and hold the card to save it — or use the buttons below.</p>
+      <div class="btn-split" id="splitBtns" hidden>
+        <button class="btn primary" id="saveBtn" type="button">Save / Share PNG</button>
+        <button class="btn" id="copyBtn" type="button">Copy Result</button>
+      </div>
+    </section>
+
+    <details class="math-box">
+      <summary>How the math works</summary>
+      <ul>
+        <li><strong>Daily total</strong> = the four daily sliders added together.</li>
+        <li><strong>Yearly hours</strong> = daily total × 365 days.</li>
+        <li><strong>Total days of life</strong> = daily total × 365 × years ÷ 24 hours (a full 24-hour day).</li>
+        <li><strong>Awake days (16h day)</strong> = the same total hours ÷ 16, because an awake day counts 16 waking hours (24h minus about 8h of sleep). It shows how many full awake days your habit adds up to.</li>
+        <li><strong>Equivalents</strong>: books at ~8 hours each, movies at 2 hours each, 5 km walks at about 1 hour each.</li>
+      </ul>
+    </details>
+
+    <footer>
+      <a href="./privacy.html">Privacy</a> · 13+ · Estimate only · No login or ads
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace';
+
+      var el = {
+        shortVideos: document.getElementById('shortVideos'),
+        socialFeeds: document.getElementById('socialFeeds'),
+        streaming: document.getElementById('streaming'),
+        gaming: document.getElementById('gaming'),
+        years: document.getElementById('years'),
+        outShort: document.getElementById('outShort'),
+        outSocial: document.getElementById('outSocial'),
+        outStream: document.getElementById('outStream'),
+        outGaming: document.getElementById('outGaming'),
+        outYears: document.getElementById('outYears'),
+        rShort: document.getElementById('rShort'),
+        rSocial: document.getElementById('rSocial'),
+        rStream: document.getElementById('rStream'),
+        rGaming: document.getElementById('rGaming'),
+        rDaily: document.getElementById('rDaily'),
+        rYearly: document.getElementById('rYearly'),
+        rTotalDays: document.getElementById('rTotalDays'),
+        rTotalNote: document.getElementById('rTotalNote'),
+        rAwakeDays: document.getElementById('rAwakeDays'),
+        rBooks: document.getElementById('rBooks'),
+        rMovies: document.getElementById('rMovies'),
+        rWalks: document.getElementById('rWalks'),
+        rCode: document.getElementById('rCode'),
+        barcodeCanvas: document.getElementById('barcodeCanvas'),
+        cardCanvas: document.getElementById('cardCanvas'),
+        generateBtn: document.getElementById('generateBtn'),
+        saveBtn: document.getElementById('saveBtn'),
+        copyBtn: document.getElementById('copyBtn'),
+        splitBtns: document.getElementById('splitBtns'),
+        cardWrap: document.getElementById('cardWrap'),
+        feedback: document.getElementById('feedback')
+      };
+
+      var inputs = [el.shortVideos, el.socialFeeds, el.streaming, el.gaming, el.years];
+      var started = false;
+      var cardShown = false;
+      var lastResult = null;
+
+      function trackEvent(name, params) {
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', name, params || {});
+        }
+      }
+
+      /* ---------- number formatting ---------- */
+
+      function fmtInt(n) {
+        var v = Math.round(Number(n) || 0);
+        return v.toLocaleString('en-US');
+      }
+
+      function fmtHM(min) {
+        var m = Math.max(0, Math.round(min));
+        if (m === 0) return '0m';
+        var h = Math.floor(m / 60);
+        var r = m % 60;
+        if (h === 0) return r + 'm';
+        if (r === 0) return h + 'h';
+        return h + 'h ' + r + 'm';
+      }
+
+      function fmtHours(h) {
+        if (!(h > 0)) return '0 hrs';
+        if (h >= 100) return fmtInt(h) + ' hrs';
+        var r = Math.round(h * 10) / 10;
+        return String(r) + ' hrs';
+      }
+
+      function fmtDaysValue(d) {
+        if (!(d > 0)) return '0';
+        var s = d < 10000 ? d.toFixed(1) : String(Math.round(d));
+        s = s.replace(/\.0$/, '');
+        var parts = s.split('.');
+        return fmtInt(parts[0]) + (parts[1] ? '.' + parts[1] : '');
+      }
+
+      function fmtDays(d) {
+        return fmtDaysValue(d) + ' days';
+      }
+
+      function fmtNum(n) {
+        if (!(n > 0)) return '0';
+        if (n >= 100) return fmtInt(n);
+        return String(Math.round(n * 10) / 10);
+      }
+
+      /* ---------- state ---------- */
+
+      function clampInt(v, lo, hi) {
+        var n = parseInt(v, 10);
+        if (isNaN(n)) n = lo;
+        return Math.max(lo, Math.min(hi, n));
+      }
+
+      function readInputs() {
+        return {
+          short: clampInt(el.shortVideos.value, 0, 360),
+          social: clampInt(el.socialFeeds.value, 0, 360),
+          stream: clampInt(el.streaming.value, 0, 360),
+          gaming: clampInt(el.gaming.value, 0, 360),
+          years: clampInt(el.years.value, 1, 20)
+        };
+      }
+
+      function computeState(s) {
+        var dailyMin = s.short + s.social + s.stream + s.gaming;
+        var dailyHours = dailyMin / 60;
+        var yearlyHours = dailyHours * 365;
+        var totalHours = yearlyHours * s.years;
+        return {
+          short: s.short,
+          social: s.social,
+          stream: s.stream,
+          gaming: s.gaming,
+          years: s.years,
+          dailyMin: dailyMin,
+          dailyHours: dailyHours,
+          yearlyHours: yearlyHours,
+          totalHours: totalHours,
+          totalDays: totalHours / 24,
+          awakeDays: totalHours / 16,
+          books: totalHours / 8,
+          movies: totalHours / 2,
+          walks: totalHours
+        };
+      }
+
+      function makeCode(years) {
+        var d = new Date();
+        var mm = String(d.getMonth() + 1);
+        if (mm.length < 2) mm = '0' + mm;
+        var dd = String(d.getDate());
+        if (dd.length < 2) dd = '0' + dd;
+        return 'ST-' + d.getFullYear() + mm + dd + '-' + years + 'Y';
+      }
+
+      function setRangeFill(input) {
+        var min = parseFloat(input.min) || 0;
+        var max = parseFloat(input.max) || 100;
+        var val = parseFloat(input.value) || 0;
+        var pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+        input.style.setProperty('--pct', pct.toFixed(2) + '%');
+      }
+
+      /* ---------- barcode ---------- */
+
+      function hashString(str) {
+        var h = 2166136261;
+        for (var i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function paintBarcode(ctx, x, y, w, h, code) {
+        var MODULES = 132;
+        var unit = w / MODULES;
+        var state = hashString(code) || 1;
+        function nextBit() {
+          state ^= state << 13;
+          state >>>= 0;
+          state ^= state >>> 17;
+          state >>>= 0;
+          state ^= state << 5;
+          state >>>= 0;
+          return state & 1;
+        }
+        ctx.save();
+        ctx.fillStyle = '#151618';
+        for (var i = 0; i < MODULES; i++) {
+          var bit;
+          if (i < 3 || i >= MODULES - 3) bit = 1;
+          else if (i === 3 || i === MODULES - 4) bit = 0;
+          else bit = nextBit();
+          if (bit) ctx.fillRect(x + i * unit, y, unit + 0.35, h);
+        }
+        ctx.restore();
+      }
+
+      /* ---------- 720 x 900 share card ---------- */
+
+      function mono(weight, size) {
+        return weight + ' ' + size + 'px ' + MONO;
+      }
+
+      function dashedLine(ctx, x1, x2, y) {
+        ctx.save();
+        ctx.strokeStyle = '#9c9c97';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([7, 6]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y + 0.5);
+        ctx.lineTo(x2, y + 0.5);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function paperPath(ctx, x, y, w, bottom, zig, teeth) {
+        var tw = w / teeth;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + w, y);
+        ctx.lineTo(x + w, bottom);
+        for (var i = teeth - 1; i >= 0; i--) {
+          ctx.lineTo(x + tw * (i + 0.5), bottom + zig);
+          ctx.lineTo(x + tw * i, bottom);
+        }
+        ctx.closePath();
+      }
+
+      function renderCard(c) {
+        var canvas = el.cardCanvas;
+        var ctx = canvas.getContext('2d');
+        var W = canvas.width;   /* 720 */
+        var H = canvas.height;  /* 900 */
+
+        var PAPER = '#fdfcf7';
+        var INK = '#151618';
+        var SOFT = '#5b5f66';
+        var CAP = '#44484f';
+        var PX = 64;
+        var PY = 28;
+        var PW = 592;
+        var PB = 856;
+        var L = PX + 36;      /* 100 */
+        var R = PX + PW - 36; /* 620 */
+        var CX = W / 2;       /* 360 */
+
+        /* backdrop */
+        var bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#181b22');
+        bg.addColorStop(1, '#0d0f13');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        /* paper with torn bottom + shadow */
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 34;
+        ctx.shadowOffsetY = 14;
+        ctx.fillStyle = PAPER;
+        paperPath(ctx, PX, PY, PW, PB, 10, 24);
+        ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = PAPER;
+        paperPath(ctx, PX, PY, PW, PB, 10, 24);
+        ctx.fill();
+
+        /* header */
+        ctx.textAlign = 'center';
+        ctx.fillStyle = INK;
+        ctx.font = mono('bold', 31);
+        ctx.fillText('SCROLL TIME RECEIPT', CX, 76);
+        ctx.font = mono('normal', 13);
+        ctx.fillStyle = SOFT;
+        ctx.fillText('LIFETIME SCREEN-TIME ESTIMATE', CX, 100);
+
+        dashedLine(ctx, L, R, 118);
+
+        /* column headers */
+        ctx.font = mono('bold', 12);
+        ctx.fillStyle = SOFT;
+        ctx.textAlign = 'left';
+        ctx.fillText('ITEM', L, 141);
+        ctx.textAlign = 'right';
+        ctx.fillText('PER DAY', R, 141);
+
+        /* daily items */
+        var rows = [
+          ['Short Videos', fmtHM(c.short)],
+          ['Social Feeds', fmtHM(c.social)],
+          ['Streaming', fmtHM(c.stream)],
+          ['Gaming', fmtHM(c.gaming)]
+        ];
+        var y = 171;
+        for (var i = 0; i < rows.length; i++) {
+          ctx.textAlign = 'left';
+          ctx.font = mono('normal', 20);
+          ctx.fillStyle = INK;
+          ctx.fillText(rows[i][0], L, y);
+          ctx.textAlign = 'right';
+          ctx.font = mono('bold', 20);
+          ctx.fillText(rows[i][1], R, y);
+          y += 29;
+        }
+
+        dashedLine(ctx, L, R, 278);
+
+        /* totals */
+        ctx.textAlign = 'left';
+        ctx.font = mono('bold', 20);
+        ctx.fillStyle = INK;
+        ctx.fillText('DAILY TOTAL', L, 306);
+        ctx.textAlign = 'right';
+        ctx.font = mono('bold', 24);
+        ctx.fillText(fmtHM(c.dailyMin), R, 306);
+
+        ctx.textAlign = 'left';
+        ctx.font = mono('bold', 20);
+        ctx.fillText('YEARLY TOTAL', L, 334);
+        ctx.textAlign = 'right';
+        ctx.font = mono('bold', 24);
+        ctx.fillText(fmtHours(c.yearlyHours), R, 334);
+
+        dashedLine(ctx, L, R, 354);
+
+        /* total days of life */
+        ctx.textAlign = 'left';
+        ctx.font = mono('bold', 15);
+        ctx.fillStyle = CAP;
+        ctx.fillText('TOTAL DAYS OF LIFE (24H DAYS)', L, 380);
+        ctx.textAlign = 'right';
+        ctx.font = mono('bold', 38);
+        ctx.fillStyle = INK;
+        ctx.fillText(fmtDays(c.totalDays), R, 420);
+        ctx.textAlign = 'left';
+        ctx.font = mono('normal', 13);
+        ctx.fillStyle = SOFT;
+        ctx.fillText(c.dailyMin + ' min/day × 365 × ' + c.years + ' yr = ' + fmtInt(c.totalHours) + ' hrs ÷ 24h', L, 442);
+
+        /* awake days (16h day) */
+        ctx.font = mono('bold', 15);
+        ctx.fillStyle = CAP;
+        ctx.fillText('AWAKE DAYS (16H DAY)', L, 476);
+        ctx.textAlign = 'right';
+        ctx.font = mono('bold', 38);
+        ctx.fillStyle = INK;
+        ctx.fillText(fmtDays(c.awakeDays), R, 516);
+        ctx.textAlign = 'left';
+        ctx.font = mono('normal', 13);
+        ctx.fillStyle = SOFT;
+        ctx.fillText('An awake day = 16h awake (24h minus 8h sleep).', L, 538);
+        ctx.fillText('This is how many full awake days your habit equals.', L, 556);
+
+        dashedLine(ctx, L, R, 578);
+
+        /* equivalents */
+        ctx.textAlign = 'center';
+        ctx.font = mono('bold', 14);
+        ctx.fillStyle = INK;
+        ctx.fillText('COULD HAVE BEEN', CX, 602);
+
+        var eq = [
+          ['Books (~8 hrs each)', fmtNum(c.books) + ' books'],
+          ['Movies (2 hrs each)', fmtNum(c.movies) + ' movies'],
+          ['5 km walks (1 hr each)', fmtNum(c.walks) + ' walks']
+        ];
+        y = 632;
+        for (var j = 0; j < eq.length; j++) {
+          ctx.textAlign = 'left';
+          ctx.font = mono('normal', 19);
+          ctx.fillStyle = INK;
+          ctx.fillText(eq[j][0], L, y);
+          ctx.textAlign = 'right';
+          ctx.font = mono('bold', 19);
+          ctx.fillText(eq[j][1], R, y);
+          y += 29;
+        }
+
+        dashedLine(ctx, L, R, 712);
+
+        /* barcode + code */
+        paintBarcode(ctx, 162, 726, 396, 54, c.code);
+        ctx.textAlign = 'center';
+        ctx.font = mono('normal', 13);
+        ctx.fillStyle = SOFT;
+        ctx.fillText(c.code, CX, 800);
+
+        dashedLine(ctx, L, R, 814);
+
+        ctx.font = mono('bold', 12);
+        ctx.fillStyle = SOFT;
+        ctx.fillText('ESTIMATE ONLY · NO LOGIN · NO ADS', CX, 838);
+
+        /* watermark outside the paper */
+        ctx.font = mono('normal', 14);
+        ctx.fillStyle = '#7d8492';
+        ctx.fillText('casefloorplan.github.io/arcade/scroll-receipt.html', CX, 888);
+      }
+
+      /* ---------- live update ---------- */
+
+      function updateAll(trackStart) {
+        var s = readInputs();
+        var c = computeState(s);
+        var code = makeCode(c.years);
+        c.code = code;
+
+        el.outShort.textContent = fmtHM(c.short);
+        el.outSocial.textContent = fmtHM(c.social);
+        el.outStream.textContent = fmtHM(c.stream);
+        el.outGaming.textContent = fmtHM(c.gaming);
+        el.outYears.textContent = c.years === 1 ? '1 year' : c.years + ' years';
+
+        el.rShort.textContent = fmtHM(c.short);
+        el.rSocial.textContent = fmtHM(c.social);
+        el.rStream.textContent = fmtHM(c.stream);
+        el.rGaming.textContent = fmtHM(c.gaming);
+        el.rDaily.textContent = fmtHM(c.dailyMin);
+        el.rYearly.textContent = fmtHours(c.yearlyHours);
+        el.rTotalDays.textContent = fmtDays(c.totalDays);
+        el.rTotalNote.textContent = c.dailyMin + ' min/day × 365 × ' + c.years + ' yr = ' + fmtInt(c.totalHours) + ' hrs ÷ 24h';
+        el.rAwakeDays.textContent = fmtDays(c.awakeDays);
+        el.rBooks.textContent = fmtNum(c.books) + ' books';
+        el.rMovies.textContent = fmtNum(c.movies) + ' movies';
+        el.rWalks.textContent = fmtNum(c.walks) + ' walks';
+        el.rCode.textContent = code;
+
+        for (var i = 0; i < inputs.length; i++) setRangeFill(inputs[i]);
+
+        var bc = el.barcodeCanvas;
+        var bctx = bc.getContext('2d');
+        bctx.clearRect(0, 0, bc.width, bc.height);
+        paintBarcode(bctx, 0, 0, bc.width, bc.height, code);
+
+        lastResult = c;
+        if (cardShown) {
+          renderCard(c);
+          el.feedback.textContent = 'Result card updated with the new numbers.';
+        }
+
+        if (trackStart && !started) {
+          started = true;
+          trackEvent('toy_start', { toy: 'scroll_receipt' });
+        }
+      }
+
+      for (var k = 0; k < inputs.length; k++) {
+        inputs[k].addEventListener('input', function () { updateAll(true); });
+      }
+
+      /* ---------- generate share card ---------- */
+
+      el.generateBtn.addEventListener('click', function () {
+        if (!started) {
+          started = true;
+          trackEvent('toy_start', { toy: 'scroll_receipt' });
+        }
+        updateAll(false);
+        renderCard(lastResult);
+        cardShown = true;
+        el.cardWrap.hidden = false;
+        el.splitBtns.hidden = false;
+        el.generateBtn.textContent = 'Reissue Result Card';
+        el.feedback.textContent = 'Receipt issued. Save the PNG or copy the text.';
+        trackEvent('toy_complete', {
+          toy: 'scroll_receipt',
+          daily_min: Math.round(lastResult.dailyMin),
+          years: lastResult.years,
+          total_days: Math.round(lastResult.totalDays * 10) / 10
+        });
+        try { el.cardWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) {}
+      });
+
+      /* ---------- share / save / copy ---------- */
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.setAttribute('readonly', 'readonly');
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function downloadBlob(blob, filename) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        el.feedback.textContent = 'Saved! If nothing downloaded, press and hold the card to save.';
+        if (lastResult) {
+          trackEvent('share_png_download', {
+            toy: 'scroll_receipt',
+            daily_min: Math.round(lastResult.dailyMin),
+            years: lastResult.years
+          });
+        }
+      }
+
+      el.saveBtn.addEventListener('click', function () {
+        if (!lastResult) return;
+        var c = lastResult;
+        var filename = 'scroll-time-receipt-' + c.years + 'yr-' + Math.round(c.dailyMin) + 'm.png';
+        el.cardCanvas.toBlob(function (blob) {
+          if (!blob) return;
+          var file = new File([blob], filename, { type: 'image/png' });
+          var shareText = 'My daily scroll habit = ' + fmtDays(c.totalDays) + ' of my life (' + fmtDaysValue(c.awakeDays) + ' awake days).';
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({
+              files: [file],
+              title: 'Scroll Time Receipt',
+              text: shareText
+            }).then(function () {
+              el.feedback.textContent = 'Share sheet opened!';
+              trackEvent('share_native_click', {
+                toy: 'scroll_receipt',
+                daily_min: Math.round(c.dailyMin),
+                years: c.years
+              });
+            }).catch(function (err) {
+              if (err && err.name === 'AbortError') return;
+              downloadBlob(blob, filename);
+            });
+            return;
+          }
+          downloadBlob(blob, filename);
+        }, 'image/png');
+      });
+
+      el.copyBtn.addEventListener('click', function () {
+        if (!lastResult) return;
+        var c = lastResult;
+        var baseUrl = window.location.origin + window.location.pathname;
+        var msg = 'My daily scroll habit adds up to ' + fmtDays(c.totalDays) + ' of my life — that is ' + fmtDaysValue(c.awakeDays) + ' full awake days.\n' +
+          'Could have been ' + fmtNum(c.books) + ' books or ' + fmtNum(c.movies) + ' movies.\n' +
+          'Print your own Scroll Time Receipt → ' + baseUrl;
+        function onDone() {
+          el.feedback.textContent = 'Copied! Paste it anywhere.';
+          trackEvent('copy_result', {
+            toy: 'scroll_receipt',
+            daily_min: Math.round(c.dailyMin),
+            years: c.years
+          });
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(onDone).catch(function () {
+            if (fallbackCopy(msg)) onDone();
+            else el.feedback.textContent = 'Copy blocked — take a screenshot instead.';
+          });
+        } else if (fallbackCopy(msg)) {
+          onDone();
+        } else {
+          el.feedback.textContent = 'Copy blocked — take a screenshot instead.';
+        }
+      });
+
+      updateAll(false);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Unsubscribe Hell — FakeFlix Cancellation Simulator | Mini Web Toy</title>
+  <meta name="description" content="FakeFlix has 5 dark patterns between you and Cancel. Dodge the button, decode the fine print, type CANCEL, and share your 4:5 escape receipt. Real timer, real misclicks." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Unsubscribe Hell — Cancel your FakeFlix VIP in under 20 seconds?" />
+  <meta property="og:description" content="5 dark patterns. 1 tiny cancel link. Real timer, real misclicks, a FakeFlix ESCAPE RECEIPT to share." />
+  <link rel="canonical" href="https://casefloorplan.github.io/arcade/exit-hell.html" />
+  <meta property="og:url" content="https://casefloorplan.github.io/arcade/exit-hell.html" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="stylesheet" href="./styles.css" />
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XQZ2ZXN47J"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XQZ2ZXN47J');
+  </script>
+  <style>
+    :root {
+      --ff-red: #e23b3b;
+      --ff-panel: #171920;
+      --ff-panel-2: #1f222b;
+      --ff-line: #31343f;
+      --ff-text: #f3f4f6;
+      --ff-sub: #b4bac6;
+      --ff-dim: #8d94a1;
+    }
+
+    .eh-hud { display: flex; gap: 6px; align-items: center; }
+    .eh-hud[hidden] { display: none; }
+    .eh-hud-pill {
+      background: var(--fill);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .eh-hud-pill.time { min-width: 58px; text-align: center; }
+
+    .eh-tag {
+      text-align: center;
+      margin: -4px 0 8px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .eh-progress {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      margin: 0 0 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .eh-progress[hidden] { display: none; }
+    .eh-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: background 160ms ease, transform 160ms ease;
+    }
+    .eh-dot.on { background: var(--ff-red); transform: scale(1.3); }
+    .eh-dot.done { background: var(--good); }
+    .eh-progress-label { margin-left: 5px; letter-spacing: 0.02em; }
+
+    .eh-stage { flex: 1 1 auto; display: flex; flex-direction: column; }
+
+    .eh-card {
+      background:
+        radial-gradient(120% 70% at 50% 0%, rgba(226, 59, 59, 0.18), transparent 62%),
+        var(--ff-panel);
+      color: var(--ff-text);
+      border: 1px solid var(--ff-line);
+      border-radius: 22px;
+      padding: 16px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+    }
+    .eh-card[hidden] { display: none; }
+
+    .eh-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ff-logo {
+      color: var(--ff-red);
+      font-size: 1.42rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .ff-plan {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ff-dim);
+      border: 1px solid var(--ff-line);
+      border-radius: 999px;
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+
+    .eh-trap-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #f5b951;
+    }
+    .eh-q { margin: 0; font-size: 1.12rem; font-weight: 800; letter-spacing: -0.015em; line-height: 1.3; }
+    .eh-body { margin: 0; font-size: 0.87rem; line-height: 1.5; color: var(--ff-sub); }
+    .eh-body strong { color: var(--ff-text); }
+    .eh-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.08em;
+      background: var(--ff-panel-2);
+      border: 1px solid var(--ff-line);
+      border-radius: 6px;
+      padding: 0 6px;
+    }
+
+    .eh-rules {
+      margin: 0;
+      padding: 0 0 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.83rem;
+      color: var(--ff-sub);
+    }
+    .eh-rules strong { color: var(--ff-text); }
+
+    .eh-btn {
+      appearance: none;
+      border: 0;
+      width: 100%;
+      min-height: 52px;
+      padding: 0 14px;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #f3f4f6;
+      color: #101014;
+      touch-action: manipulation;
+      transition: transform 100ms ease-out;
+    }
+    .eh-btn:active { transform: scale(0.97); }
+    .eh-btn.primary { background: var(--ff-red); color: #ffffff; }
+    .eh-btn.ghost { background: transparent; color: #d3d7e0; border: 1.5px solid #3a3d47; }
+    .eh-btn:disabled { opacity: 0.45; pointer-events: none; }
+    .eh-btn:focus-visible { outline: 2px solid #f5b951; outline-offset: 2px; }
+    .eh-btn-split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .eh-btn-split[hidden] { display: none; }
+    .eh-actions { display: flex; flex-direction: column; gap: 8px; }
+
+    .eh-fineprint { margin: 0; font-size: 0.72rem; line-height: 1.45; color: var(--ff-dim); }
+    .eh-legal-line { margin: -4px 0 0; font-size: 0.72rem; line-height: 1.45; color: var(--ff-dim); font-style: italic; }
+
+    .eh-say {
+      margin: 0;
+      min-height: 1.2em;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #f5b951;
+    }
+    .eh-say.err { color: #ff9a92; }
+    .eh-say.ok { color: #5dd39e; }
+
+    /* ---------- Trap 1: the lobby ---------- */
+    .eh-keep-giant {
+      appearance: none;
+      border: 0;
+      width: 100%;
+      min-height: 78px;
+      padding: 0 12px;
+      border-radius: 18px;
+      font-family: inherit;
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(180deg, #2fbf71, #188a4d);
+      color: #ffffff;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 6px 0 #0d5e33, 0 0 0 3px rgba(47, 191, 113, 0.22);
+      animation: eh-pulse 1.9s ease-in-out infinite;
+    }
+    .eh-keep-giant:active { transform: scale(0.98); }
+    .eh-keep-giant:focus-visible { outline: 2px solid #f5b951; outline-offset: 3px; }
+    @keyframes eh-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.018); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .eh-keep-giant { animation: none; }
+    }
+
+    .eh-tiny-link {
+      appearance: none;
+      background: none;
+      border: 0;
+      align-self: center;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: #868d9a;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      padding: 8px 10px;
+      min-height: 34px;
+      margin: -2px auto 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .eh-tiny-link:focus-visible { outline: 2px solid #f5b951; outline-offset: 2px; border-radius: 6px; }
+
+    /* ---------- Trap 2: guilt trip (swapped colors) ---------- */
+    .eh-modal {
+      background: var(--ff-panel-2);
+      border: 1px solid var(--ff-line);
+      border-radius: 16px;
+      padding: 13px 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .eh-modal-title { margin: 0; font-size: 1.04rem; font-weight: 900; color: #ffffff; }
+    .eh-btn-swap-cancel {
+      appearance: none;
+      border: 0;
+      width: 100%;
+      min-height: 56px;
+      padding: 0 12px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      background: linear-gradient(180deg, #2fbf71, #188a4d);
+      color: #ffffff;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 0 #0d5e33;
+      transition: transform 100ms ease-out;
+    }
+    .eh-btn-swap-stay {
+      appearance: none;
+      width: 100%;
+      min-height: 48px;
+      padding: 0 12px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      background: rgba(226, 86, 79, 0.12);
+      color: #ff9a92;
+      border: 1.5px solid #e2564f;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 100ms ease-out;
+    }
+    .eh-btn-swap-cancel:active, .eh-btn-swap-stay:active { transform: scale(0.97); }
+    .eh-btn-swap-cancel:focus-visible, .eh-btn-swap-stay:focus-visible { outline: 2px solid #f5b951; outline-offset: 2px; }
+
+    /* ---------- Trap 3: the dodger ---------- */
+    .eh-field {
+      position: relative;
+      height: clamp(210px, 32dvh, 290px);
+      border-radius: 16px;
+      border: 1.5px dashed var(--ff-line);
+      background: #111318;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    .eh-dodge-btn {
+      position: absolute;
+      left: 0;
+      top: 0;
+      appearance: none;
+      border: 0;
+      height: 50px;
+      padding: 0 20px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 900;
+      white-space: nowrap;
+      background: var(--ff-red);
+      color: #ffffff;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      transition: transform 140ms ease-out, background 200ms ease;
+      will-change: transform;
+    }
+    .eh-dodge-btn.tired { background: #4a4d57; }
+    .eh-dodge-btn:focus-visible { outline: 2px solid #f5b951; outline-offset: 2px; }
+    .eh-dodge-meter {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ff-sub);
+    }
+    .eh-dodge-meter strong { color: #f5b951; font-weight: 900; }
+
+    /* ---------- Trap 4: the fine print ---------- */
+    .eh-check-wrap {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: var(--ff-panel-2);
+      border: 1.5px solid var(--ff-line);
+      border-radius: 14px;
+      padding: 12px 12px 12px 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .eh-check-wrap input {
+      width: 22px;
+      height: 22px;
+      margin: 1px 0 0;
+      flex: 0 0 auto;
+      accent-color: var(--ff-red);
+      cursor: pointer;
+    }
+    .eh-check-text { font-size: 0.93rem; font-weight: 700; line-height: 1.4; color: #f3f4f6; }
+    .eh-hint {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(245, 185, 81, 0.12);
+      border: 1px solid rgba(245, 185, 81, 0.4);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: #ffd58a;
+    }
+    .eh-hint[hidden] { display: none; }
+    .eh-hint strong { color: #ffe2ad; }
+
+    /* ---------- Trap 5: the vow ---------- */
+    .eh-input {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 14px;
+      border: 1.5px solid var(--ff-line);
+      background: var(--ff-panel-2);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-align: center;
+      padding: 0 12px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .eh-input::placeholder { color: #5b606c; letter-spacing: 0.14em; }
+    .eh-input:focus { outline: 2px solid #f5b951; outline-offset: 1px; }
+
+    /* ---------- Finish ---------- */
+    .eh-result-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+    .eh-result-head .badge { margin-top: 0; letter-spacing: 0.08em; }
+    .eh-finish .eh-q { text-align: center; }
+    .eh-finish .eh-body { text-align: center; }
+    .eh-stats { margin-top: 2px; }
+    .eh-stats .stat {
+      background: var(--ff-panel-2);
+      border: 1px solid var(--ff-line);
+      border-radius: 14px;
+      padding: 10px 4px;
+    }
+    .eh-stats .stat-v { color: #ffffff; }
+    .eh-stats .stat-k { color: var(--ff-dim); }
+    .eh-rule-line { margin: 0; font-size: 0.72rem; line-height: 1.45; color: var(--ff-dim); text-align: center; }
+    .eh-finish .card-preview-wrap { margin-top: 4px; }
+    .eh-finish .canvas-preview { border-color: var(--ff-line); border-radius: 16px; }
+    .eh-finish .save-hint { color: var(--ff-dim); }
+    .eh-finish .feedback { color: #5dd39e; }
+  </style>
+</head>
+<body>
+  <div class="screen">
+    <header class="topbar">
+      <a class="back-link" href="./" onclick="trackEvent('hub_back_click', { from: 'exit_hell' })">← More</a>
+      <div class="eh-hud" id="hud" hidden>
+        <span class="eh-hud-pill time" id="hudTime">0.0s</span>
+        <span class="eh-hud-pill" id="hudMis">0 misclicks</span>
+      </div>
+    </header>
+
+    <h1 class="game-title">Unsubscribe Hell</h1>
+    <p class="eh-tag">A FakeFlix cancellation simulator. 5 dark patterns. 1 exit.</p>
+
+    <div class="eh-progress" id="progress" hidden aria-hidden="true">
+      <span class="eh-dot" data-dot="1"></span>
+      <span class="eh-dot" data-dot="2"></span>
+      <span class="eh-dot" data-dot="3"></span>
+      <span class="eh-dot" data-dot="4"></span>
+      <span class="eh-dot" data-dot="5"></span>
+      <span class="eh-progress-label" id="progressLabel">Trap 1 of 5</span>
+    </div>
+
+    <main class="eh-stage" id="stage">
+
+      <!-- Intro -->
+      <section class="eh-card" id="levelIntro">
+        <div class="eh-card-top">
+          <span class="ff-logo">FakeFlix</span>
+          <span class="ff-plan">VIP · $99/mo</span>
+        </div>
+        <h2 class="eh-q">Your VIP plan renews in 3 days.</h2>
+        <p class="eh-body">You clicked <strong>Cancel Membership</strong>. Unfortunately, FakeFlix has a 5-layer retention process written by someone who loves dark patterns.</p>
+        <ul class="eh-rules">
+          <li><strong>Real timer.</strong> Starts when you hit start. Stops when you actually escape.</li>
+          <li><strong>Real misclicks.</strong> Every trap button you press costs you one.</li>
+          <li><strong>Zero fake ranks.</strong> No percentiles, no rankings — just you vs. 5 traps.</li>
+        </ul>
+        <button class="eh-btn primary" id="startBtn" type="button">Start Cancellation</button>
+        <p class="eh-fineprint">FakeFlix is a 100% fake parody brand. No login, no payment, no real company.</p>
+      </section>
+
+      <!-- Trap 1 -->
+      <section class="eh-card eh-level" id="level1" data-level="1" hidden>
+        <div class="eh-card-top">
+          <span class="ff-logo">FakeFlix</span>
+          <span class="ff-plan">VIP · $99/mo</span>
+        </div>
+        <div class="eh-trap-tag">Trap 1 of 5 · The Lobby</div>
+        <h2 class="eh-q">Are you sure you want to cancel?</h2>
+        <p class="eh-body">As a valued VIP you currently enjoy:<br>👑 a crown emoji · 📺 no ads (there were none) · 💸 $99/mo</p>
+        <button class="eh-keep-giant" id="keepBtn" type="button">KEEP VIP ($99/mo)</button>
+        <button class="eh-tiny-link" id="cancelLink1" type="button">no thanks, continue canceling</button>
+        <p class="eh-say" aria-live="polite"></p>
+      </section>
+
+      <!-- Trap 2 -->
+      <section class="eh-card eh-level" id="level2" data-level="2" hidden>
+        <div class="eh-card-top">
+          <span class="ff-logo">FakeFlix</span>
+          <span class="ff-plan">Retention Dept.</span>
+        </div>
+        <div class="eh-trap-tag">Trap 2 of 5 · The Guilt Trip</div>
+        <div class="eh-modal" role="dialog" aria-label="Retention offer">
+          <h2 class="eh-modal-title">Wait! Before you go…</h2>
+          <p class="eh-body">Without VIP you will lose your golden crown 👑, your totally real priority queue, and <strong>4,812 imaginary saved shows</strong>. They will miss you. Are you really leaving?</p>
+          <button class="eh-btn-swap-cancel" id="l2Cancel" type="button">Yes, cancel my VIP membership</button>
+          <button class="eh-btn-swap-stay" id="l2Stay" type="button">No — I'll stay and keep paying $99/mo</button>
+          <p class="eh-fineprint">Retention Dept. note: button colors were swapped this round. Read the labels.</p>
+        </div>
+        <p class="eh-say" aria-live="polite"></p>
+      </section>
+
+      <!-- Trap 3 -->
+      <section class="eh-card eh-level" id="level3" data-level="3" hidden>
+        <div class="eh-card-top">
+          <span class="ff-logo">FakeFlix</span>
+          <span class="ff-plan">Retention Dept.</span>
+        </div>
+        <div class="eh-trap-tag">Trap 3 of 5 · The Dodger</div>
+        <h2 class="eh-q">Please confirm your cancellation.</h2>
+        <p class="eh-body">Our <strong>Confirm Cancel</strong> button has 3 dodges left. It stays inside this box — corner it.</p>
+        <div class="eh-field" id="dodgeField">
+          <button class="eh-dodge-btn" id="dodgeBtn" type="button">Confirm Cancel</button>
+        </div>
+        <div class="eh-dodge-meter">Dodges left: <strong id="dodgeLeft">3</strong></div>
+        <button class="eh-tiny-link" id="l3Keep" type="button">never mind, keep VIP ($99/mo)</button>
+        <p class="eh-say" aria-live="polite"></p>
+      </section>
+
+      <!-- Trap 4 -->
+      <section class="eh-card eh-level" id="level4" data-level="4" hidden>
+        <div class="eh-card-top">
+          <span class="ff-logo">FakeFlix</span>
+          <span class="ff-plan">Legal-ish</span>
+        </div>
+        <div class="eh-trap-tag">Trap 4 of 5 · The Fine Print</div>
+        <h2 class="eh-q">One formality before you go.</h2>
+        <p class="eh-body">Read the box carefully. FakeFlix Legal is very proud of it.</p>
+        <label class="eh-check-wrap" id="checkWrap" for="reverseBox">
+          <input type="checkbox" id="reverseBox" checked />
+          <span class="eh-check-text">Uncheck to NOT opt out of losing cancellation</span>
+        </label>
+        <p class="eh-legal-line">“By checking or unchecking, you agree not to disagree unless you don’t not disagree.” — FakeFlix Legal, probably</p>
+        <p class="eh-hint" id="reverseHint" hidden><strong>Decode it:</strong> “opt out of losing cancellation” = refuse to lose cancellation = cancel. Put “NOT” in front → you lose the cancellation = stay VIP. And the label says unchecking does exactly that. So… don’t uncheck it. Leave the box checked and press Apply.</p>
+        <button class="eh-btn primary" id="l4Apply" type="button">Apply my preference</button>
+        <p class="eh-say" aria-live="polite"></p>
+      </section>
+
+      <!-- Trap 5 -->
+      <section class="eh-card eh-level" id="level5" data-level="5" hidden>
+        <div class="eh-card-top">
+          <span class="ff-logo">FakeFlix</span>
+          <span class="ff-plan">Final Step</span>
+        </div>
+        <div class="eh-trap-tag">Trap 5 of 5 · The Vow</div>
+        <h2 class="eh-q">Final step — Type: <span class="eh-mono">CANCEL</span></h2>
+        <p class="eh-body">Six capital letters and you are free. No pressure. (FakeFlix is watching.)</p>
+        <input class="eh-input" id="cancelInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" placeholder="CANCEL" aria-label="Type CANCEL to confirm cancellation" />
+        <button class="eh-btn primary" id="l5Confirm" type="button">Complete Cancellation</button>
+        <button class="eh-tiny-link" id="l5Keep" type="button">actually, keep VIP ($99/mo)</button>
+        <p class="eh-say" aria-live="polite"></p>
+      </section>
+
+      <!-- Finish -->
+      <section class="eh-card eh-finish" id="levelFinish" hidden>
+        <div class="eh-card-top">
+          <span class="ff-logo">FakeFlix</span>
+          <span class="ff-plan">Account · Canceled</span>
+        </div>
+        <div class="eh-result-head">
+          <span class="badge good" id="gradeBadge">GOOD</span>
+          <h2 class="eh-q" id="gradeTitle">Certified Dark-Pattern Dodger</h2>
+        </div>
+        <p class="eh-body" id="gradeText">Fast, sharp, immune to green buttons.</p>
+        <div class="stats-row eh-stats">
+          <div class="stat">
+            <div class="stat-v" id="statTime">0.0s</div>
+            <div class="stat-k">Escape time</div>
+          </div>
+          <div class="stat">
+            <div class="stat-v" id="statMis">0</div>
+            <div class="stat-k">Misclicks</div>
+          </div>
+          <div class="stat">
+            <div class="stat-v" id="statGrade">GOOD</div>
+            <div class="stat-k">Grade</div>
+          </div>
+        </div>
+        <p class="eh-rule-line">Grade = real time + real misclicks · GOOD ≤20s &amp; ≤1 misclick · WARN ≤45s &amp; ≤4 · otherwise BAD</p>
+        <div class="card-preview-wrap" id="cardWrap">
+          <canvas id="cardCanvas" class="canvas-preview" width="720" height="900" aria-label="FakeFlix escape receipt result card"></canvas>
+          <p class="save-hint">Press and hold the card to save on mobile · or use Save / Share below.</p>
+        </div>
+        <div class="eh-actions">
+          <button class="eh-btn primary" id="retryBtn" type="button">Try Again</button>
+          <div class="eh-btn-split">
+            <button class="eh-btn" id="shareBtn" type="button">Save / Share</button>
+            <button class="eh-btn ghost" id="copyBtn" type="button">Copy Result</button>
+          </div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+        </div>
+        <p class="eh-fineprint">No percentiles, no rankings, no made-up numbers — just your timer and your clicks.</p>
+      </section>
+
+    </main>
+
+    <footer style="margin-top:auto;padding-top:12px;text-align:center;font-size:0.75rem;color:var(--muted);">
+      <a href="./privacy.html" style="color:inherit;text-decoration:underline;">Privacy</a>
+      · 13+ · Parody only, no login or ads
+    </footer>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const TOY = 'exit_hell';
+    const COOLDOWN_MS = 600;
+    const CANONICAL_URL = 'https://casefloorplan.github.io/arcade/exit-hell.html';
+    const FONT = '-apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif';
+
+    function trackEvent(name, params) {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', name, params || {});
+      }
+    }
+    window.trackEvent = trackEvent;
+
+    const $ = (id) => document.getElementById(id);
+
+    // Sections
+    const secIntro = $('levelIntro');
+    const secFinish = $('levelFinish');
+    const levelEls = { 1: $('level1'), 2: $('level2'), 3: $('level3'), 4: $('level4'), 5: $('level5') };
+
+    // HUD & progress
+    const hud = $('hud');
+    const hudTime = $('hudTime');
+    const hudMis = $('hudMis');
+    const progress = $('progress');
+    const progressDots = Array.from(document.querySelectorAll('.eh-dot'));
+    const progressLabel = $('progressLabel');
+
+    // Intro
+    const startBtn = $('startBtn');
+
+    // Trap 1
+    const keepBtn = $('keepBtn');
+    const cancelLink1 = $('cancelLink1');
+
+    // Trap 2
+    const l2Cancel = $('l2Cancel');
+    const l2Stay = $('l2Stay');
+
+    // Trap 3
+    const dodgeField = $('dodgeField');
+    const dodgeBtn = $('dodgeBtn');
+    const dodgeLeftEl = $('dodgeLeft');
+    const l3Keep = $('l3Keep');
+
+    // Trap 4
+    const reverseBox = $('reverseBox');
+    const checkWrap = $('checkWrap');
+    const reverseHint = $('reverseHint');
+    const l4Apply = $('l4Apply');
+
+    // Trap 5
+    const cancelInput = $('cancelInput');
+    const l5Confirm = $('l5Confirm');
+    const l5Keep = $('l5Keep');
+
+    // Finish
+    const gradeBadge = $('gradeBadge');
+    const gradeTitle = $('gradeTitle');
+    const gradeText = $('gradeText');
+    const statTime = $('statTime');
+    const statMis = $('statMis');
+    const statGrade = $('statGrade');
+    const cardCanvas = $('cardCanvas');
+    const retryBtn = $('retryBtn');
+    const shareBtn = $('shareBtn');
+    const copyBtn = $('copyBtn');
+    const feedback = $('feedback');
+
+    // State
+    let phase = 'intro'; // intro | playing | done
+    let currentLevel = 0;
+    let runStart = 0;
+    let rafId = 0;
+    let misclicks = 0;
+    let dodgesLeft = 0;
+    let dodgePos = { x: 0, y: 0 };
+    let cooldownUntil = 0;
+    let retryTimer = 0;
+    let finalResult = null;
+    let wrongWordAttempts = 0;
+
+    /* ---------------- helpers ---------------- */
+
+    // Consistent pointerdown handling, with keyboard (detail === 0 click) fallback.
+    function onTap(el, handler) {
+      el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        handler(e);
+      });
+      el.addEventListener('click', (e) => {
+        if (e.detail !== 0) return; // pointer taps are already handled on pointerdown
+        handler(e);
+      });
+    }
+
+    function say(text, kind) {
+      const el = document.querySelector('.eh-level:not([hidden]) .eh-say');
+      if (!el) return;
+      el.textContent = text || '';
+      el.className = 'eh-say' + (kind ? ' ' + kind : '');
+    }
+
+    function shake(el) {
+      if (!el || typeof el.animate !== 'function') return;
+      try {
+        el.animate([
+          { transform: 'translateX(0)' },
+          { transform: 'translateX(-6px)' },
+          { transform: 'translateX(6px)' },
+          { transform: 'translateX(-4px)' },
+          { transform: 'translateX(4px)' },
+          { transform: 'translateX(0)' }
+        ], { duration: 280, easing: 'ease' });
+      } catch (err) { /* ignore */ }
+    }
+
+    function buzz(ms) {
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (err) { /* ignore */ }
+    }
+
+    function updateHudMis() {
+      hudMis.textContent = misclicks + (misclicks === 1 ? ' misclick' : ' misclicks');
+    }
+
+    function addMisclick(text, el) {
+      misclicks++;
+      updateHudMis();
+      if (el) shake(el);
+      if (text) say(text, 'err');
+      buzz(20);
+    }
+
+    function setFeedback(text, kind) {
+      feedback.textContent = text;
+      feedback.style.color = kind === 'err' ? 'var(--bad)' : (kind === 'ok' ? 'var(--good)' : '');
+    }
+
+    function showSection(key) {
+      secIntro.hidden = key !== 'intro';
+      secFinish.hidden = key !== 'finish';
+      [1, 2, 3, 4, 5].forEach((n) => { levelEls[n].hidden = key !== 'level' + n; });
+    }
+
+    function setProgress(level) {
+      // level 1..5 = current trap, 6 = all escaped
+      progressDots.forEach((dot, i) => {
+        const n = i + 1;
+        dot.classList.toggle('done', level > 5 || n < level);
+        dot.classList.toggle('on', n === level && level <= 5);
+      });
+      progressLabel.textContent = level > 5 ? 'Escaped 5 of 5' : 'Trap ' + level + ' of 5';
+    }
+
+    /* ---------------- timer ---------------- */
+
+    function tickTimer() {
+      cancelAnimationFrame(rafId);
+      const loop = () => {
+        if (phase !== 'playing') return;
+        const txt = ((performance.now() - runStart) / 1000).toFixed(1) + 's';
+        if (hudTime.textContent !== txt) hudTime.textContent = txt;
+        rafId = requestAnimationFrame(loop);
+      };
+      rafId = requestAnimationFrame(loop);
+    }
+
+    /* ---------------- run control ---------------- */
+
+    function startRun(isRetry) {
+      if (performance.now() < cooldownUntil) return;
+      clearTimeout(retryTimer);
+      misclicks = 0;
+      dodgesLeft = 0;
+      wrongWordAttempts = 0;
+      finalResult = null;
+      reverseBox.checked = true;
+      reverseHint.hidden = true;
+      cancelInput.value = '';
+      document.querySelectorAll('.eh-say').forEach((el) => {
+        el.textContent = '';
+        el.className = 'eh-say';
+      });
+      setFeedback('', '');
+      retryBtn.disabled = false;
+
+      phase = 'playing';
+      runStart = performance.now();
+      hud.hidden = false;
+      hudTime.textContent = '0.0s';
+      updateHudMis();
+      progress.hidden = false;
+
+      goLevel(1);
+      tickTimer();
+      trackEvent(isRetry ? 'toy_retry' : 'toy_start', { toy: TOY });
+    }
+
+    function goLevel(n) {
+      currentLevel = n;
+      showSection('level' + n);
+      setProgress(n);
+      if (n === 3) {
+        dodgesLeft = 3;
+        dodgeBtn.classList.remove('tired');
+        dodgeLeftEl.textContent = '3';
+        requestAnimationFrame(() => requestAnimationFrame(placeDodgeButton));
+      }
+      if (n === 5) {
+        try { cancelInput.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+      }
+    }
+
+    /* ---------------- trap 3: dodging button ---------------- */
+
+    function placeDodgeButton() {
+      if (currentLevel !== 3 || levelEls[3].hidden) return;
+      const fw = dodgeField.clientWidth;
+      const fh = dodgeField.clientHeight;
+      const bw = dodgeBtn.offsetWidth;
+      const bh = dodgeBtn.offsetHeight;
+      if (!fw || !fh || !bw) return;
+      dodgePos = {
+        x: Math.round(Math.max(0, (fw - bw) / 2)),
+        y: Math.round(Math.max(0, (fh - bh) / 2))
+      };
+      dodgeBtn.style.transform = 'translate(' + dodgePos.x + 'px, ' + dodgePos.y + 'px)';
+    }
+
+    function updateDodgeMeter() {
+      dodgeLeftEl.textContent = String(dodgesLeft);
+    }
+
+    function dodge(pointerEvt) {
+      if (dodgesLeft <= 0) return false;
+      const fw = dodgeField.clientWidth;
+      const fh = dodgeField.clientHeight;
+      const bw = dodgeBtn.offsetWidth;
+      const bh = dodgeBtn.offsetHeight;
+      const minX = 6;
+      const maxX = Math.max(6, fw - bw - 6);
+      const minY = 6;
+      const maxY = Math.max(6, fh - bh - 6);
+
+      let px = null;
+      let py = null;
+      if (pointerEvt && Number.isFinite(pointerEvt.clientX) && Number.isFinite(pointerEvt.clientY) &&
+          (pointerEvt.clientX !== 0 || pointerEvt.clientY !== 0)) {
+        const r = dodgeField.getBoundingClientRect();
+        px = pointerEvt.clientX - r.left;
+        py = pointerEvt.clientY - r.top;
+      }
+
+      let best = null;
+      for (let i = 0; i < 24; i++) {
+        const cx = minX + Math.random() * (maxX - minX);
+        const cy = minY + Math.random() * (maxY - minY);
+        const dist = px === null ? Infinity : Math.hypot(cx + bw / 2 - px, cy + bh / 2 - py);
+        if (!best || dist > best.dist) best = { x: cx, y: cy, dist: dist };
+        if (dist >= 120) break;
+      }
+
+      dodgePos = { x: Math.round(best.x), y: Math.round(best.y) };
+      dodgeBtn.style.transform = 'translate(' + dodgePos.x + 'px, ' + dodgePos.y + 'px)';
+
+      dodgesLeft--;
+      updateDodgeMeter();
+      buzz(15);
+
+      if (dodgesLeft > 0) {
+        say('Dodge! It still has ' + dodgesLeft + (dodgesLeft === 1 ? ' dodge' : ' dodges') + ' left.', '');
+      } else {
+        dodgeBtn.classList.add('tired');
+        say('Out of dodges — it is sitting still now. Tap it.', 'ok');
+      }
+      return true;
+    }
+
+    function handleDodgeTap(e) {
+      if (phase !== 'playing' || currentLevel !== 3) return;
+      if (dodgesLeft > 0) {
+        dodge(e);
+      } else {
+        goLevel(4);
+      }
+    }
+
+    dodgeField.addEventListener('pointermove', (e) => {
+      if (phase !== 'playing' || currentLevel !== 3 || dodgesLeft <= 0) return;
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      const r = dodgeField.getBoundingClientRect();
+      const bx = r.left + dodgePos.x;
+      const by = r.top + dodgePos.y;
+      const bw = dodgeBtn.offsetWidth;
+      const bh = dodgeBtn.offsetHeight;
+      const dx = Math.max(bx - e.clientX, 0, e.clientX - (bx + bw));
+      const dy = Math.max(by - e.clientY, 0, e.clientY - (by + bh));
+      if (Math.hypot(dx, dy) < 34) dodge(e);
+    });
+
+    window.addEventListener('resize', () => {
+      if (phase === 'playing' && currentLevel === 3) placeDodgeButton();
+    });
+
+    /* ---------------- trap 5: type CANCEL ---------------- */
+
+    function attemptConfirm() {
+      if (phase !== 'playing' || currentLevel !== 5) return;
+      const raw = cancelInput.value.trim();
+      if (raw.toUpperCase() === 'CANCEL') {
+        finishRun();
+        return;
+      }
+      wrongWordAttempts++;
+      const msgs = [
+        'Nope. Type exactly CANCEL — six capital letters.',
+        'Still not CANCEL. FakeFlix has forwarded your typo to Legal.',
+        'Close. Six letters: C-A-N-C-E-L.'
+      ];
+      addMisclick(msgs[Math.min(wrongWordAttempts - 1, msgs.length - 1)], cancelInput);
+    }
+
+    cancelInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault();
+        attemptConfirm();
+      }
+    });
+
+    /* ---------------- finish ---------------- */
+
+    function judge(sec, mis) {
+      if (sec <= 20 && mis <= 1) {
+        return {
+          grade: 'good', color: '#16794c', bg: '#e3f4ec',
+          title: 'Certified Dark-Pattern Dodger',
+          text: 'Fast, sharp, immune to green buttons.'
+        };
+      }
+      if (sec <= 45 && mis <= 4) {
+        return {
+          grade: 'warn', color: '#b45309', bg: '#fff3db',
+          title: 'Free, Eventually',
+          text: 'You escaped. Retention made you work for it.'
+        };
+      }
+      return {
+        grade: 'bad', color: '#c62828', bg: '#fde8e8',
+        title: 'FakeFlix Sends Its Regards',
+        text: 'You escaped. Retention had a lovely time.'
+      };
+    }
+
+    function finishRun() {
+      cancelAnimationFrame(rafId);
+      phase = 'done';
+
+      const elapsedMs = Math.round(performance.now() - runStart);
+      const sec = elapsedMs / 1000;
+      const judged = judge(sec, misclicks);
+      cooldownUntil = performance.now() + COOLDOWN_MS;
+
+      hudTime.textContent = (elapsedMs / 1000).toFixed(1) + 's';
+      hud.hidden = true;
+      setProgress(6);
+
+      finalResult = {
+        elapsedMs: elapsedMs,
+        sec: sec,
+        secStr: sec.toFixed(1) + 's',
+        misclicks: misclicks,
+        judged: judged
+      };
+
+      gradeBadge.className = 'badge ' + judged.grade;
+      gradeBadge.textContent = judged.grade.toUpperCase();
+      gradeTitle.textContent = judged.title;
+      gradeText.textContent = judged.text;
+      statTime.textContent = finalResult.secStr;
+      statMis.textContent = String(misclicks);
+      statGrade.textContent = judged.grade.toUpperCase();
+
+      renderResultCard(finalResult);
+      showSection('finish');
+      setFeedback('', '');
+      try { cancelInput.blur(); } catch (err) { /* ignore */ }
+      try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (err) { /* ignore */ }
+
+      // 600ms double-tap cooldown on the finish screen
+      retryBtn.disabled = true;
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(() => { retryBtn.disabled = false; }, COOLDOWN_MS);
+
+      trackEvent('toy_complete', {
+        toy: TOY,
+        elapsed_ms: elapsedMs,
+        misclicks: misclicks,
+        grade: judged.grade
+      });
+    }
+
+    /* ---------------- 4:5 result card (720 x 900) ---------------- */
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawWrapped(ctx, text, cx, y, maxW, lineH) {
+      if (ctx.measureText(text).width <= maxW) {
+        ctx.fillText(text, cx, y);
+        return;
+      }
+      const words = text.split(' ');
+      let line = '';
+      let curY = y;
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > maxW && line) {
+          ctx.fillText(line, cx, curY);
+          line = w;
+          curY += lineH;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx.fillText(line, cx, curY);
+    }
+
+    function renderResultCard(r) {
+      const ctx = cardCanvas.getContext('2d');
+      const W = cardCanvas.width;   // 720
+      const H = cardCanvas.height;  // 900 (4:5 portrait)
+
+      // Background & card frame
+      ctx.fillStyle = '#0f1115';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#181b22';
+      ctx.strokeStyle = r.judged.color;
+      ctx.lineWidth = 5;
+      roundRect(ctx, 36, 36, W - 72, H - 72, 34);
+      ctx.fill();
+      ctx.stroke();
+
+      // Header: "FakeFlix ESCAPE RECEIPT" (auto-fit so it never crosses the frame)
+      ctx.textBaseline = 'alphabetic';
+      const part1 = 'FakeFlix ';
+      const part2 = 'ESCAPE RECEIPT';
+      let hfs = 46;
+      ctx.font = '900 ' + hfs + 'px ' + FONT;
+      let w1 = ctx.measureText(part1).width;
+      let w2 = ctx.measureText(part2).width;
+      while (w1 + w2 > W - 150 && hfs > 26) {
+        hfs -= 2;
+        ctx.font = '900 ' + hfs + 'px ' + FONT;
+        w1 = ctx.measureText(part1).width;
+        w2 = ctx.measureText(part2).width;
+      }
+      const startX = (W - (w1 + w2)) / 2;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#e23b3b';
+      ctx.fillText(part1, startX, 120);
+      ctx.fillStyle = '#f3f4f6';
+      ctx.fillText(part2, startX + w1, 120);
+      ctx.textAlign = 'center';
+
+      // Dashed receipt divider
+      ctx.strokeStyle = '#3a3e49';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.moveTo(96, 156);
+      ctx.lineTo(W - 96, 156);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Label + big real time
+      ctx.fillStyle = '#9aa1ad';
+      ctx.font = 'bold 24px ' + FONT;
+      ctx.fillText('ESCAPE TIME', W / 2, 208);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 126px ' + FONT;
+      ctx.fillText(r.secStr, W / 2, 330);
+
+      // Grade pill (auto-fit font so long titles never overflow)
+      const pillText = r.judged.grade.toUpperCase() + ' · ' + r.judged.title;
+      let fs = 30;
+      ctx.font = 'bold ' + fs + 'px ' + FONT;
+      let tw = ctx.measureText(pillText).width;
+      while (tw > W - 190 && fs > 18) {
+        fs -= 2;
+        ctx.font = 'bold ' + fs + 'px ' + FONT;
+        tw = ctx.measureText(pillText).width;
+      }
+      const pw = Math.min(W - 140, tw + 56);
+      ctx.fillStyle = r.judged.bg;
+      roundRect(ctx, W / 2 - pw / 2, 362, pw, 60, 30);
+      ctx.fill();
+      ctx.fillStyle = r.judged.color;
+      ctx.fillText(pillText, W / 2, 402);
+
+      // Verdict line
+      ctx.fillStyle = '#f3f4f6';
+      ctx.font = 'bold 28px ' + FONT;
+      drawWrapped(ctx, r.judged.text, W / 2, 472, W - 150, 38);
+
+      // Dashed receipt divider
+      ctx.strokeStyle = '#3a3e49';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.moveTo(96, 552);
+      ctx.lineTo(W - 96, 552);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Receipt rows (fixed game facts + real misclicks)
+      const rows = [
+        ['Misclicks', String(r.misclicks)],
+        ['Traps cleared', '5 / 5'],
+        ['Button dodges survived', '3 / 3'],
+        ['FakeFlix VIP status', 'CANCELED']
+      ];
+      const leftX = 96;
+      const rightX = W - 96;
+      let ry = 604;
+      rows.forEach((row, i) => {
+        ctx.textAlign = 'left';
+        ctx.font = '24px ' + FONT;
+        ctx.fillStyle = '#9aa1ad';
+        ctx.fillText(row[0], leftX, ry);
+
+        ctx.textAlign = 'right';
+        ctx.font = 'bold 24px ' + FONT;
+        ctx.fillStyle = (i === rows.length - 1) ? '#5dd39e' : '#ffffff';
+        ctx.fillText(row[1], rightX, ry);
+        ry += 48;
+      });
+      ctx.textAlign = 'center';
+
+      // Date line + watermark
+      const d = new Date();
+      const dateStr = d.getFullYear() + '.' +
+        String(d.getMonth() + 1).padStart(2, '0') + '.' +
+        String(d.getDate()).padStart(2, '0');
+
+      ctx.fillStyle = '#b0b6c2';
+      ctx.font = '22px ' + FONT;
+      ctx.fillText(dateStr + ' · Real time, real clicks', W / 2, 806);
+
+      ctx.fillStyle = '#737a87';
+      ctx.font = '20px ' + FONT;
+      ctx.fillText('casefloorplan.github.io/arcade', W / 2, 838);
+    }
+
+    /* ---------------- share / copy ---------------- */
+
+    function handleShare() {
+      if (!finalResult) return;
+      const r = finalResult;
+      const filename = 'fakeflix-escape-' + r.sec.toFixed(1) + 's.png';
+      const params = { toy: TOY, elapsed_ms: r.elapsedMs, misclicks: r.misclicks, grade: r.judged.grade };
+
+      cardCanvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], filename, { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: 'FakeFlix ESCAPE RECEIPT',
+              text: 'I escaped FakeFlix Unsubscribe Hell in ' + r.secStr + ' with ' + r.misclicks +
+                (r.misclicks === 1 ? ' misclick' : ' misclicks') + '.'
+            });
+            setFeedback('Share sheet opened!', 'ok');
+            trackEvent('share_native_click', params);
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        try {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          setFeedback('Saved! On mobile in-app browsers, press and hold the card to save it.', 'ok');
+          trackEvent('share_png_download', params);
+        } catch (err) {
+          setFeedback('Save failed — press and hold the card to save it instead.', 'err');
+        }
+      }, 'image/png');
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function handleCopy() {
+      if (!finalResult) return;
+      const r = finalResult;
+      const url = (location.protocol === 'http:' || location.protocol === 'https:')
+        ? location.origin + location.pathname
+        : CANONICAL_URL;
+      const msg = [
+        'I escaped FakeFlix Unsubscribe Hell in ' + r.secStr + ' with ' + r.misclicks +
+          (r.misclicks === 1 ? ' misclick' : ' misclicks') +
+          ' — grade: ' + r.judged.grade.toUpperCase() + ' (' + r.judged.title + ').',
+        'Real time, real clicks, 5 dark patterns. Can you beat it?',
+        url
+      ].join('\n');
+      const params = { toy: TOY, elapsed_ms: r.elapsedMs, misclicks: r.misclicks, grade: r.judged.grade };
+
+      const done = () => {
+        setFeedback('Copied! Send it to a friend.', 'ok');
+        trackEvent('copy_result', params);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(done).catch(() => {
+          if (fallbackCopy(msg)) done();
+          else setFeedback('Copy blocked — press and hold the card to save it instead.', 'err');
+        });
+      } else if (fallbackCopy(msg)) {
+        done();
+      } else {
+        setFeedback('Copy blocked — press and hold the card to save it instead.', 'err');
+      }
+    }
+
+    /* ---------------- bindings ---------------- */
+
+    onTap(startBtn, () => startRun(false));
+
+    onTap(keepBtn, () => {
+      if (phase !== 'playing' || currentLevel !== 1) return;
+      addMisclick('You clicked the giant green button — that is $99/mo. The tiny gray text below is the exit.', keepBtn);
+    });
+    onTap(cancelLink1, () => {
+      if (phase === 'playing' && currentLevel === 1) goLevel(2);
+    });
+
+    onTap(l2Cancel, () => {
+      if (phase === 'playing' && currentLevel === 2) goLevel(3);
+    });
+    onTap(l2Stay, () => {
+      if (phase !== 'playing' || currentLevel !== 2) return;
+      addMisclick('You picked the red "keep VIP" button. Colors are swapped this round — green here means cancel. Read the labels and try again.', l2Stay);
+    });
+
+    onTap(dodgeBtn, handleDodgeTap);
+    onTap(l3Keep, () => {
+      if (phase !== 'playing' || currentLevel !== 3) return;
+      addMisclick('You kept VIP. Bold strategy. Try the dodging button instead.', l3Keep);
+    });
+
+    onTap(l4Apply, () => {
+      if (phase !== 'playing' || currentLevel !== 4) return;
+      if (reverseBox.checked) {
+        goLevel(5);
+      } else {
+        reverseHint.hidden = false;
+        addMisclick('You unchecked it — that is literally "NOT opt out of losing cancellation" = VIP kept. Read the hint, then try again.', checkWrap);
+      }
+    });
+
+    onTap(l5Confirm, attemptConfirm);
+    onTap(l5Keep, () => {
+      if (phase !== 'playing' || currentLevel !== 5) return;
+      addMisclick('You kept VIP right at the finish line. So close!', l5Keep);
+    });
+
+    onTap(retryBtn, () => {
+      if (phase !== 'done') return;
+      if (performance.now() < cooldownUntil) return;
+      startRun(true);
+    });
+
+    shareBtn.addEventListener('click', handleShare);
+    copyBtn.addEventListener('click', handleCopy);
+
+    /* ---------------- init ---------------- */
+
+    showSection('intro');
+    setProgress(1);
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Perfect Circle — Can You Draw a True Circle in One Stroke?</title>
+  <meta name="description" content="Draw one closed circle in a single stroke. Get your real accuracy from radial-deviation math, keep your best %, and share a 4:5 result card. No login, no ads." />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Perfect Circle — Can you draw a truly round circle?" />
+  <meta property="og:description" content="One stroke. Real radial-deviation accuracy. No fake ranks, no percentiles." />
+  <link rel="canonical" href="https://casefloorplan.github.io/arcade/circle.html" />
+  <meta property="og:url" content="https://casefloorplan.github.io/arcade/circle.html" />
+  <meta name="twitter:card" content="summary" />
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XQZ2ZXN47J"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XQZ2ZXN47J');
+  </script>
+  <style>
+    :root {
+      --bg: #f6f6f2;
+      --surface: #ffffff;
+      --fill: #eceee7;
+      --text: #151618;
+      --muted: #5d6168;
+      --border: #dcdcd3;
+      --accent: #181a1f;
+      --on-accent: #ffffff;
+      --good: #16794c;
+      --good-bg: #e3f4ec;
+      --warn: #b45309;
+      --warn-bg: #fff3db;
+      --bad: #c62828;
+      --bad-bg: #fde8e8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111215;
+        --surface: #1b1d22;
+        --fill: rgba(255, 255, 255, 0.08);
+        --text: #f3f4f6;
+        --muted: #b0b5bf;
+        --border: #2c2f37;
+        --accent: #f3f4f6;
+        --on-accent: #111215;
+        --good: #5dd39e;
+        --good-bg: rgba(93, 211, 158, 0.14);
+        --warn: #f5b951;
+        --warn-bg: rgba(245, 185, 81, 0.14);
+        --bad: #f28b82;
+        --bad-bg: rgba(242, 139, 130, 0.14);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .screen {
+      min-height: 100dvh;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px 16px calc(20px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+      min-height: 44px;
+    }
+    .back-link {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 8px 10px;
+      margin-left: -10px;
+      border-radius: 10px;
+      touch-action: manipulation;
+    }
+    .back-link:active { background: var(--fill); }
+
+    .best-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .best-pill.good { background: var(--good-bg); color: var(--good); }
+    .best-pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .best-pill.bad { background: var(--bad-bg); color: var(--bad); }
+
+    .game-title {
+      margin: 2px 0 6px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: -0.025em;
+    }
+
+    .hint {
+      margin: 0 0 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      min-height: 1.3em;
+    }
+
+    .vs-banner {
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 8px 12px;
+      margin: 0 0 10px;
+      border-radius: 12px;
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+    }
+    /* touch-action: none ONLY on the drawing canvas — page scroll stays free everywhere else */
+    #drawCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 22px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: crosshair;
+    }
+
+    .result-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+      max-width: 460px;
+      margin: 12px auto 0;
+    }
+    .accuracy-big {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .accuracy-big.good { color: var(--good); }
+    .accuracy-big.warn { color: var(--warn); }
+    .accuracy-big.bad { color: var(--bad); }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+    .badge.good { background: var(--good-bg); color: var(--good); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.bad { background: var(--bad-bg); color: var(--bad); }
+
+    .new-best {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .vs-result-line {
+      width: 100%;
+      max-width: 460px;
+      margin: 6px auto 0;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+    .vs-result-line.good { color: var(--good); }
+    .vs-result-line.warn { color: var(--warn); }
+    .vs-result-line.bad { color: var(--bad); }
+
+    .controls {
+      width: 100%;
+      max-width: 460px;
+      margin: 12px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn {
+      appearance: none;
+      border: 0;
+      min-height: 52px;
+      width: 100%;
+      padding: 0 14px;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--fill);
+      color: var(--text);
+      touch-action: manipulation;
+      transition: transform 100ms ease-out;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary { background: var(--accent); color: var(--on-accent); }
+    .btn:disabled { opacity: 0.4; pointer-events: none; cursor: not-allowed; }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .feedback {
+      min-height: 18px;
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--good);
+      text-align: center;
+    }
+    .feedback.warn { color: var(--warn); }
+    .feedback.muted { color: var(--muted); }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 460px;
+      margin: 10px auto 0;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 6px;
+      text-align: center;
+    }
+    .stat-v { font-size: 1.08rem; font-weight: 800; }
+    .stat-k { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    .card-preview-wrap {
+      width: 100%;
+      margin: 16px auto 0;
+      text-align: center;
+    }
+    .canvas-preview {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      display: block;
+      margin: 0 auto;
+    }
+    .save-hint {
+      margin: 8px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .site-footer {
+      margin-top: auto;
+      padding-top: 18px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .site-footer a {
+      color: inherit;
+      text-decoration: underline;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body>
+  <div class="screen">
+    <header class="topbar">
+      <a class="back-link" href="./">← Arcade</a>
+      <span class="best-pill good" id="bestPill" hidden></span>
+    </header>
+
+    <h1 class="game-title">Perfect Circle</h1>
+    <p class="hint" id="hint">Draw one closed circle around the dot. Lift your finger to score.</p>
+    <div class="vs-banner" id="vsBanner" hidden></div>
+
+    <div class="stage" id="stage">
+      <canvas id="drawCanvas" aria-label="Drawing area. Draw one closed circle in a single stroke with your finger or mouse."></canvas>
+    </div>
+
+    <div class="result-row" id="resultRow" hidden aria-live="polite">
+      <span class="accuracy-big" id="accuracyBig">0.0%</span>
+      <span class="badge" id="resultBadge"></span>
+      <span class="new-best" id="newBest" hidden>NEW BEST</span>
+    </div>
+    <p class="vs-result-line" id="vsResultLine" hidden></p>
+
+    <div class="controls">
+      <button class="btn primary" id="retryBtn" type="button" hidden>Try Again</button>
+      <div class="btn-split" id="shareBtns" hidden>
+        <button class="btn" id="downloadBtn" type="button">Save Card</button>
+        <button class="btn" id="copyBtn" type="button">Copy Score</button>
+      </div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="stats-row" id="statsRow" hidden>
+      <div class="stat">
+        <div class="stat-v" id="statAcc">—</div>
+        <div class="stat-k">Accuracy</div>
+      </div>
+      <div class="stat">
+        <div class="stat-v" id="statBest">—</div>
+        <div class="stat-k">Best</div>
+      </div>
+      <div class="stat">
+        <div class="stat-v" id="statErr">—</div>
+        <div class="stat-k">Radial Error</div>
+      </div>
+    </div>
+
+    <div class="card-preview-wrap" id="cardWrap" hidden>
+      <canvas id="cardCanvas" class="canvas-preview" width="720" height="900" aria-label="Shareable 4:5 result card preview"></canvas>
+      <p class="save-hint">On mobile in-app browsers, you can also press and hold the card to save.</p>
+    </div>
+
+    <footer class="site-footer">
+      <a href="./privacy.html">Privacy</a> · 13+ · No login or ads
+    </footer>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const COOLDOWN_MS = 600;
+    const BEST_KEY = 'circle_best_pct';
+    const SAMPLE_COUNT = 128;
+    const MIN_POINTS = 18;
+    const MIN_RADIUS = 30;
+    const ERROR_SCALE = 2.5;
+    const FONT = '-apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif';
+    const CARD_GRADE = {
+      good: { bright: '#5dd39e', pillBg: '#e3f4ec', pillText: '#16794c' },
+      warn: { bright: '#f5b951', pillBg: '#fff3db', pillText: '#b45309' },
+      bad: { bright: '#f28b82', pillBg: '#fde8e8', pillText: '#c62828' }
+    };
+
+    function trackEvent(name, params) {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', name, params || {});
+      }
+    }
+    window.trackEvent = trackEvent;
+
+    // --- DOM refs ---
+    const canvas = document.getElementById('drawCanvas');
+    const ctx = canvas.getContext('2d');
+    const stage = document.getElementById('stage');
+    const hint = document.getElementById('hint');
+    const vsBanner = document.getElementById('vsBanner');
+    const vsResultLine = document.getElementById('vsResultLine');
+    const resultRow = document.getElementById('resultRow');
+    const accuracyBig = document.getElementById('accuracyBig');
+    const resultBadge = document.getElementById('resultBadge');
+    const newBest = document.getElementById('newBest');
+    const retryBtn = document.getElementById('retryBtn');
+    const shareBtns = document.getElementById('shareBtns');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const feedback = document.getElementById('feedback');
+    const statsRow = document.getElementById('statsRow');
+    const statAcc = document.getElementById('statAcc');
+    const statBest = document.getElementById('statBest');
+    const statErr = document.getElementById('statErr');
+    const cardWrap = document.getElementById('cardWrap');
+    const cardCanvas = document.getElementById('cardCanvas');
+    const bestPill = document.getElementById('bestPill');
+
+    // --- Optional challenge link: ?vs=87.5 (accuracy % to beat) ---
+    const params = new URLSearchParams(window.location.search);
+    const rawVs = parseFloat(params.get('vs'));
+    const vsTarget = (isFinite(rawVs) && rawVs > 0 && rawVs <= 100) ? Math.round(rawVs * 10) / 10 : null;
+    if (vsTarget !== null) {
+      vsBanner.textContent = 'Challenge: Beat ' + vsTarget.toFixed(1) + '% accuracy!';
+      vsBanner.hidden = false;
+    }
+
+    // --- State ---
+    let state = 'ready'; // ready | drawing | done
+    let points = []; // { x, y } in CSS pixels of the current (or last) stroke
+    let activePointerId = null;
+    let lockUntil = 0;
+    let result = null; // { acc, grade, phrase, cx, cy, meanR, relErr }
+    let vsResult = null;
+    let invalidStroke = false;
+    let nextStartEvent = 'toy_start';
+    let viewW = 0;
+    let viewH = 0;
+    let renderQueued = false;
+    let palette = readPalette();
+
+    function readPalette() {
+      const s = window.getComputedStyle(document.documentElement);
+      const get = (name, fb) => (s.getPropertyValue(name) || '').trim() || fb;
+      return {
+        accent: get('--accent', '#181a1f'),
+        muted: get('--muted', '#5d6168'),
+        good: get('--good', '#16794c'),
+        warn: get('--warn', '#b45309'),
+        bad: get('--bad', '#c62828')
+      };
+    }
+
+    function clamp(v, lo, hi) {
+      return Math.max(lo, Math.min(hi, v));
+    }
+
+    function dist(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    function gradeOf(acc) {
+      if (acc >= 85) return 'good';
+      if (acc >= 65) return 'warn';
+      return 'bad';
+    }
+
+    function verdictFor(acc, grade) {
+      if (grade === 'good') {
+        if (acc >= 94) return 'Compass hands!';
+        if (acc >= 90) return 'Seriously round!';
+        return 'Nice and round.';
+      }
+      if (grade === 'warn') {
+        if (acc >= 76) return 'Almost round.';
+        return 'Slightly wobbly.';
+      }
+      if (acc >= 45) return 'Certified potato.';
+      return 'Abstract art.';
+    }
+
+    function readBest() {
+      try {
+        const v = parseFloat(localStorage.getItem(BEST_KEY));
+        return (isFinite(v) && v >= 0 && v <= 100) ? Math.round(v * 10) / 10 : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function writeBest(v) {
+      try {
+        localStorage.setItem(BEST_KEY, v.toFixed(1));
+      } catch (err) {
+        // storage unavailable (private mode) — keep playing without saving
+      }
+    }
+
+    function formatPct(v) {
+      return v.toFixed(1) + '%';
+    }
+
+    function updateBestPill(best) {
+      if (best === null || !isFinite(best)) {
+        bestPill.hidden = true;
+        return;
+      }
+      bestPill.hidden = false;
+      bestPill.textContent = 'Best ' + best.toFixed(1) + '%';
+      bestPill.className = 'best-pill ' + gradeOf(best);
+    }
+
+    function setFeedback(text, tone) {
+      feedback.textContent = text;
+      feedback.className = 'feedback' + (tone === 'warn' ? ' warn' : tone === 'muted' ? ' muted' : '');
+    }
+
+    // --- Real geometry math (no fake ranks) ---
+    // Resample the polyline at equal arc length so drawing speed cannot bias the centroid.
+    // Samples span [0, total): on a closed loop this avoids double-weighting the seam point.
+    function resample(pts, count) {
+      const n = pts.length;
+      if (n < 2) return pts.slice();
+      const cum = new Array(n).fill(0);
+      for (let i = 1; i < n; i++) cum[i] = cum[i - 1] + dist(pts[i - 1], pts[i]);
+      const total = cum[n - 1];
+      if (!(total > 0)) return pts.slice();
+      const out = new Array(count);
+      let seg = 0;
+      for (let k = 0; k < count; k++) {
+        const target = total * (k / count);
+        while (seg < n - 2 && cum[seg + 1] < target) seg++;
+        const segLen = cum[seg + 1] - cum[seg];
+        const t = segLen > 0 ? (target - cum[seg]) / segLen : 0;
+        const a = pts[seg];
+        const b = pts[seg + 1];
+        out[k] = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+      }
+      return out;
+    }
+
+    // Centroid (cx, cy), mean radius r and mean absolute radial deviation.
+    function computeMetrics(pts) {
+      const n = pts.length;
+      let sx = 0;
+      let sy = 0;
+      for (let i = 0; i < n; i++) { sx += pts[i].x; sy += pts[i].y; }
+      const cx = sx / n;
+      const cy = sy / n;
+      let sumR = 0;
+      const radii = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const r = Math.hypot(pts[i].x - cx, pts[i].y - cy);
+        radii[i] = r;
+        sumR += r;
+      }
+      const meanR = sumR / n;
+      let sumDev = 0;
+      for (let i = 0; i < n; i++) sumDev += Math.abs(radii[i] - meanR);
+      const mad = sumDev / n;
+      const relErr = meanR > 0 ? mad / meanR : 1;
+      return { cx: cx, cy: cy, meanR: meanR, relErr: relErr };
+    }
+
+    // Accuracy % from relative radial deviation:
+    // 0% deviation -> 100.0%, 6% mean deviation -> 85.0%, 14% -> 65.0%, 40%+ -> 0.0%.
+    function accuracyFromRelErr(relErr) {
+      return Math.round(clamp(100 * (1 - relErr * ERROR_SCALE), 0, 100) * 10) / 10;
+    }
+
+    // --- Canvas sizing (DPR-aware, square stage) ---
+    function resizeCanvas() {
+      const rect = stage.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width));
+      const h = Math.max(1, Math.round(rect.height));
+      if (w === viewW && h === viewH) return;
+      const prevW = viewW;
+      const dpr = clamp(window.devicePixelRatio || 1, 1, 3);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      viewW = w;
+      viewH = h;
+
+      if (state === 'drawing') {
+        // Layout changed mid-stroke: the stroke cannot be continued reliably.
+        points = [];
+        activePointerId = null;
+        state = 'ready';
+        invalidStroke = false;
+        setFeedback('', '');
+        renderCanvas();
+        return;
+      }
+      if (prevW > 0 && points.length) {
+        const k = w / prevW;
+        for (let i = 0; i < points.length; i++) {
+          points[i].x *= k;
+          points[i].y *= k;
+        }
+        if (result) {
+          result.cx *= k;
+          result.cy *= k;
+          result.meanR *= k;
+        }
+      }
+      renderCanvas();
+    }
+
+    // --- Live canvas rendering ---
+    function queueRender() {
+      if (renderQueued) return;
+      renderQueued = true;
+      requestAnimationFrame(function () {
+        renderQueued = false;
+        renderCanvas();
+      });
+    }
+
+    function renderCanvas() {
+      if (!viewW || !viewH) return;
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      // Faint center dot (a guide only — accuracy uses the stroke's own centroid)
+      ctx.save();
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = palette.muted;
+      ctx.beginPath();
+      ctx.arc(viewW / 2, viewH / 2, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.18;
+      ctx.strokeStyle = palette.muted;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(viewW / 2, viewH / 2, 10, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      if (!points.length) return;
+
+      let strokeColor = palette.accent;
+      if (state === 'done' && result) {
+        // Ideal mean-radius circle for comparison
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        ctx.strokeStyle = palette.muted;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([7, 7]);
+        ctx.beginPath();
+        ctx.arc(result.cx, result.cy, result.meanR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        strokeColor = palette[result.grade]; // green / amber / red from the real grade
+      } else if (invalidStroke) {
+        strokeColor = palette.muted;
+      }
+
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 8;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+      ctx.stroke();
+    }
+
+    // --- Pointer input ---
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function addPoint(p) {
+      if (points.length >= 4000) return;
+      const last = points[points.length - 1];
+      if (last && dist(last, p) < 1.2) return;
+      points.push(p);
+    }
+
+    function onPointerDown(e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.isPrimary === false) return;
+      if (performance.now() < lockUntil) return;
+      if (state !== 'ready') return; // done: wait for Try Again; drawing: ignore extra pointers
+      e.preventDefault();
+      points = [];
+      result = null;
+      vsResult = null;
+      invalidStroke = false;
+      state = 'drawing';
+      activePointerId = e.pointerId;
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      points.push(getPos(e));
+      if (nextStartEvent) {
+        trackEvent(nextStartEvent, { toy: 'perfect_circle' });
+        nextStartEvent = null;
+      }
+      setFeedback('', '');
+      queueRender();
+    }
+
+    function onPointerMove(e) {
+      if (state !== 'drawing' || e.pointerId !== activePointerId) return;
+      e.preventDefault();
+      const list = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : null;
+      if (list && list.length > 0) {
+        for (let i = 0; i < list.length; i++) addPoint(getPos(list[i]));
+      } else {
+        addPoint(getPos(e));
+      }
+      queueRender();
+    }
+
+    function onPointerEnd(e) {
+      if (state !== 'drawing' || e.pointerId !== activePointerId) return;
+      try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+      activePointerId = null;
+      if (e.type === 'pointerup') {
+        addPoint(getPos(e));
+        finishStroke();
+      } else {
+        points = [];
+        state = 'ready';
+        invalidStroke = false;
+        setFeedback('Stroke interrupted — draw it in one go.', 'warn');
+        queueRender();
+      }
+    }
+
+    function invalid(msg) {
+      invalidStroke = true;
+      state = 'ready';
+      result = null;
+      nextStartEvent = 'toy_retry';
+      setFeedback(msg, 'warn');
+      queueRender();
+    }
+
+    function finishStroke() {
+      if (points.length < MIN_POINTS) {
+        invalid('Too short — draw one full loop in a single stroke.');
+        return;
+      }
+      const sampled = resample(points, SAMPLE_COUNT);
+      const m = computeMetrics(sampled);
+      if (m.meanR < MIN_RADIUS) {
+        invalid('Too small — draw a bigger circle around the dot.');
+        return;
+      }
+      const gap = dist(points[points.length - 1], points[0]);
+      if (gap > Math.max(14, m.meanR * 0.30)) {
+        invalid('Not closed — finish near where you started.');
+        return;
+      }
+
+      const relErr = m.relErr;
+      const acc = accuracyFromRelErr(relErr);
+      const grade = gradeOf(acc);
+      const phrase = verdictFor(acc, grade);
+
+      const prevBest = readBest();
+      const isNewBest = prevBest === null || acc > prevBest;
+      const best = isNewBest ? acc : prevBest;
+      if (isNewBest) writeBest(acc);
+
+      result = { acc: acc, grade: grade, phrase: phrase, cx: m.cx, cy: m.cy, meanR: m.meanR, relErr: relErr };
+      state = 'done';
+      invalidStroke = false;
+      lockUntil = performance.now() + COOLDOWN_MS;
+      nextStartEvent = null;
+      // On the result screen the canvas no longer draws, so let page scroll start from it too.
+      canvas.style.touchAction = 'pan-y';
+
+      // Optional friend challenge (?vs=)
+      vsResult = null;
+      if (vsTarget !== null) {
+        const diff = acc - vsTarget;
+        if (diff > 0.05) {
+          vsResult = {
+            status: 'WIN',
+            win: true,
+            text: 'You beat ' + vsTarget.toFixed(1) + '% by ' + diff.toFixed(1) + ' pts!',
+            cardText: 'Beat the ' + vsTarget.toFixed(1) + '% challenge!'
+          };
+        } else if (diff < -0.05) {
+          vsResult = {
+            status: 'LOSE',
+            win: false,
+            text: 'Missed ' + vsTarget.toFixed(1) + '% by ' + Math.abs(diff).toFixed(1) + ' pts.',
+            cardText: 'Challenged ' + vsTarget.toFixed(1) + '%'
+          };
+        } else {
+          vsResult = {
+            status: 'DRAW',
+            win: false,
+            draw: true,
+            text: 'Exact tie with ' + vsTarget.toFixed(1) + '%!',
+            cardText: 'Tied the ' + vsTarget.toFixed(1) + '% challenge!'
+          };
+        }
+        vsResultLine.textContent = vsResult.text;
+        vsResultLine.className = 'vs-result-line ' + (vsResult.win ? 'good' : (vsResult.draw ? 'warn' : 'bad'));
+        vsResultLine.hidden = false;
+      } else {
+        vsResultLine.hidden = true;
+      }
+
+      // Result UI
+      const accStr = formatPct(acc);
+      accuracyBig.textContent = accStr;
+      accuracyBig.className = 'accuracy-big ' + grade;
+      resultBadge.textContent = phrase;
+      resultBadge.className = 'badge ' + grade;
+      newBest.hidden = !isNewBest;
+      resultRow.hidden = false;
+
+      statAcc.textContent = accStr;
+      statBest.textContent = formatPct(best);
+      statErr.textContent = '±' + (relErr * 100).toFixed(1) + '%';
+      statsRow.hidden = false;
+
+      updateBestPill(best);
+
+      hint.textContent = 'Tap Try Again to draw another circle.';
+      setFeedback('', '');
+      retryBtn.hidden = false;
+      retryBtn.disabled = true; // 600ms double-tap cooldown after finishing
+      setTimeout(function () {
+        if (state === 'done') retryBtn.disabled = false;
+      }, COOLDOWN_MS);
+      shareBtns.hidden = false;
+      cardWrap.hidden = false;
+
+      renderCanvas();
+      renderCard();
+
+      try {
+        if (typeof navigator.vibrate === 'function') navigator.vibrate(15);
+      } catch (err) {}
+
+      const completeParams = {
+        toy: 'perfect_circle',
+        accuracy_pct: acc,
+        best_pct: best,
+        grade: grade,
+        radial_error_pct: Math.round(relErr * 1000) / 10
+      };
+      if (vsResult) completeParams.vs_result = vsResult.status;
+      trackEvent('toy_complete', completeParams);
+    }
+
+    retryBtn.addEventListener('click', function () {
+      if (state !== 'done') return;
+      if (performance.now() < lockUntil) return;
+      const prevAcc = result ? result.acc : null;
+      points = [];
+      result = null;
+      vsResult = null;
+      invalidStroke = false;
+      activePointerId = null;
+      state = 'ready';
+      canvas.style.touchAction = ''; // back to the CSS touch-action: none for drawing
+      resultRow.hidden = true;
+      vsResultLine.hidden = true;
+      statsRow.hidden = true;
+      cardWrap.hidden = true;
+      retryBtn.hidden = true;
+      retryBtn.disabled = false;
+      shareBtns.hidden = true;
+      newBest.hidden = true;
+      setFeedback('', '');
+      hint.textContent = 'Draw one closed circle around the dot. Lift your finger to score.';
+      nextStartEvent = null;
+      const retryParams = { toy: 'perfect_circle', from: 'button' };
+      if (prevAcc !== null) retryParams.prev_accuracy_pct = prevAcc;
+      trackEvent('toy_retry', retryParams);
+      queueRender();
+    });
+
+    // --- 4:5 portrait PNG result card (720 x 900) ---
+    function roundRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    function renderCard() {
+      if (!result) return;
+      const W = cardCanvas.width; // 720
+      const H = cardCanvas.height; // 900 (4:5 portrait)
+      const c = cardCanvas.getContext('2d');
+      const g = CARD_GRADE[result.grade];
+      const accStr = formatPct(result.acc);
+      const best = readBest();
+      const bestVal = best === null ? result.acc : Math.max(best, result.acc);
+
+      // Background & card frame
+      c.fillStyle = '#0f1115';
+      c.fillRect(0, 0, W, H);
+      c.fillStyle = '#181b22';
+      c.strokeStyle = g.bright;
+      c.lineWidth = 5;
+      roundRect(c, 36, 36, W - 72, H - 72, 34);
+      c.fill();
+      c.stroke();
+
+      c.textAlign = 'center';
+      c.textBaseline = 'alphabetic';
+
+      // Header
+      c.fillStyle = '#a6adb9';
+      c.font = 'bold 26px ' + FONT;
+      c.fillText('Perfect Circle', W / 2, 112);
+
+      // Circle drawing: ideal dashed circle + the user's actual stroke
+      const ccx = W / 2; // 360
+      const ccy = 348;
+      const idealR = 138;
+      c.save();
+      c.beginPath();
+      c.rect(70, 140, 580, 408);
+      c.clip();
+
+      c.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+      c.lineWidth = 4;
+      c.setLineDash([12, 12]);
+      c.beginPath();
+      c.arc(ccx, ccy, idealR, 0, Math.PI * 2);
+      c.stroke();
+      c.setLineDash([]);
+
+      if (result.meanR > 0 && points.length > 1) {
+        const s = idealR / result.meanR;
+        c.strokeStyle = g.bright;
+        c.lineWidth = 8;
+        c.lineJoin = 'round';
+        c.lineCap = 'round';
+        c.beginPath();
+        for (let i = 0; i < points.length; i++) {
+          const X = ccx + (points[i].x - result.cx) * s;
+          const Y = ccy + (points[i].y - result.cy) * s;
+          if (i === 0) c.moveTo(X, Y); else c.lineTo(X, Y);
+        }
+        c.stroke();
+      }
+
+      c.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      c.beginPath();
+      c.arc(ccx, ccy, 4, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+
+      // True accuracy (color-coded by grade)
+      c.fillStyle = g.bright;
+      c.font = 'bold 106px ' + FONT;
+      c.fillText(accStr, W / 2, 642);
+
+      // Color-coded verdict pill
+      c.font = 'bold 30px ' + FONT;
+      const tw = c.measureText(result.phrase).width;
+      const pw = Math.min(580, tw + 60);
+      const ph = 58;
+      const py = 682;
+      c.fillStyle = g.pillBg;
+      roundRect(c, (W - pw) / 2, py, pw, ph, ph / 2);
+      c.fill();
+      c.fillStyle = g.pillText;
+      c.fillText(result.phrase, W / 2, py + 39);
+
+      // Challenge line (only when ?vs= was used)
+      let statsY = 776;
+      if (vsResult) {
+        c.font = 'bold 22px ' + FONT;
+        c.fillStyle = vsResult.win ? '#5dd39e' : (vsResult.draw ? '#f5b951' : '#f28b82');
+        c.fillText(vsResult.cardText, W / 2, 764);
+        statsY = 796;
+      }
+
+      // Real stats row
+      const d = new Date();
+      const dateStr = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+      const statsLine = 'Best ' + bestVal.toFixed(1) + '%  ·  Radial error ±' + (result.relErr * 100).toFixed(1) + '%  ·  ' + dateStr;
+      c.fillStyle = '#b0b6c2';
+      c.font = '21px ' + FONT;
+      if (c.measureText(statsLine).width > 580) c.font = '18px ' + FONT;
+      c.fillText(statsLine, W / 2, statsY);
+
+      // Subtle footer watermark
+      c.fillStyle = '#737a87';
+      c.font = '19px ' + FONT;
+      c.fillText('casefloorplan.github.io/arcade/circle.html', W / 2, H - 68);
+    }
+
+    // --- Sharing ---
+    function baseShareUrl() {
+      if (window.location.origin && window.location.origin !== 'null') {
+        return window.location.origin + window.location.pathname;
+      }
+      return String(window.location.href).split('?')[0];
+    }
+
+    function buildShareText(r) {
+      const shareUrl = baseShareUrl() + '?vs=' + encodeURIComponent(r.acc.toFixed(1));
+      return 'My circle hit ' + r.acc.toFixed(1) + '% accuracy on Perfect Circle. Think you\'re rounder? → ' + shareUrl;
+    }
+
+    function downloadBlob(blob, filename, snapshot) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      setFeedback('Saved! You can also press and hold the card to save.', 'good');
+      trackEvent('share_png_download', { toy: 'perfect_circle', accuracy_pct: snapshot.acc, grade: snapshot.grade });
+    }
+
+    downloadBtn.addEventListener('click', function () {
+      if (!result) return;
+      const snapshot = result;
+      const accStr = snapshot.acc.toFixed(1);
+      const filename = 'perfect-circle-' + accStr + '.png';
+      cardCanvas.toBlob(function (blob) {
+        if (!blob) return;
+        const file = new File([blob], filename, { type: 'image/png' });
+        const sharePayload = {
+          files: [file],
+          title: 'Perfect Circle',
+          text: 'I scored ' + accStr + '% accuracy on Perfect Circle!'
+        };
+        if (typeof navigator.canShare === 'function' &&
+            typeof navigator.share === 'function' &&
+            navigator.canShare({ files: [file] })) {
+          navigator.share(sharePayload).then(function () {
+            setFeedback('Share sheet opened!', 'good');
+            trackEvent('share_native_click', { toy: 'perfect_circle', accuracy_pct: snapshot.acc, grade: snapshot.grade });
+          }).catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            downloadBlob(blob, filename, snapshot);
+          });
+          return;
+        }
+        downloadBlob(blob, filename, snapshot);
+      }, 'image/png');
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    copyBtn.addEventListener('click', function () {
+      if (!result) return;
+      const r = result;
+      const msg = buildShareText(r);
+      function onDone() {
+        setFeedback('Copied! Send it to a friend.', 'good');
+        trackEvent('copy_result', { toy: 'perfect_circle', accuracy_pct: r.acc, grade: r.grade });
+      }
+      function onFail() {
+        setFeedback('Copy blocked — take a screenshot instead.', 'warn');
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(msg).then(onDone).catch(function () {
+          if (fallbackCopy(msg)) onDone(); else onFail();
+        });
+      } else if (fallbackCopy(msg)) {
+        onDone();
+      } else {
+        onFail();
+      }
+    });
+
+    // --- Theme change: re-read CSS palette and redraw the live canvas ---
+    if (typeof window.matchMedia === 'function') {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      const onThemeChange = function () {
+        palette = readPalette();
+        queueRender();
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onThemeChange);
+      else if (mq.addListener) mq.addListener(onThemeChange);
+    }
+
+    // --- Boot ---
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', onPointerEnd);
+    canvas.addEventListener('pointercancel', onPointerEnd);
+    canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    canvas.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(function () { resizeCanvas(); }).observe(stage);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', resizeCanvas);
+
+    updateBestPill(readBest());
+    resizeCanvas();
+  })();
+  </script>
+</body>
+</html>
