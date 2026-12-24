@@ -51,6 +51,7 @@
   const errVal = document.getElementById('errVal');
   const bestVal = document.getElementById('bestVal');
   const avgVal = document.getElementById('avgVal');
+  const avgLabel = document.getElementById('avgLabel');
   const feedback = document.getElementById('feedback');
   const cardWrap = document.getElementById('cardWrap');
   const canvas = document.getElementById('cardCanvas');
@@ -124,11 +125,15 @@
     const best = parseFloat(localStorage.getItem(cfg.bestKey));
     bestVal.textContent = Number.isFinite(best) ? `±${Math.round(best)}ms` : '—';
     const recent = getRecent();
-    if (recent.length > 0) {
-      const avg = recent.reduce((a, b) => a + b, 0) / recent.length;
+    const n = recent.length; // actual attempts in the window (0..5)
+    if (n > 0) {
+      const avg = recent.reduce((a, b) => a + b, 0) / n;
       avgVal.textContent = `±${Math.round(avg)}ms`;
     } else {
       avgVal.textContent = '—';
+    }
+    if (avgLabel) {
+      avgLabel.textContent = (n >= 1 && n < 5) ? `Avg of ${n}` : 'Last 5 Avg';
     }
   }
 
