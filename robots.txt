@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://casefloorplan.github.io/sitemap.xml
