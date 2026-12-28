@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BlockPlot — Mystery, Thriller &amp; Dark Fiction in 60-Second Blocky 3D Stories</title>
+  <meta name="description" content="BlockPlot retells mystery, thriller &amp; dark fiction bestsellers in 60-second blocky 3D stories. Try Audible free and grab the featured books." />
+  <link rel="canonical" href="https://casefloorplan.github.io/blockplot/" />
+  <meta name="theme-color" content="#060a12" />
+  <link rel="icon" type="image/png" href="avatar.png" />
+  <link rel="apple-touch-icon" href="avatar.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BlockPlot" />
+  <meta property="og:title" content="BlockPlot — Mystery &amp; Thriller in 60-Second Blocky 3D Stories" />
+  <meta property="og:description" content="Every bestseller has a twist. 60-second blocky 3D story retellings — books &amp; Audible free trial inside." />
+  <meta property="og:url" content="https://casefloorplan.github.io/blockplot/" />
+  <meta property="og:image" content="https://casefloorplan.github.io/blockplot/avatar.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="BlockPlot — Mystery &amp; Thriller in 60-Second Blocky 3D Stories" />
+  <meta name="twitter:description" content="Every bestseller has a twist. 60-second blocky 3D story retellings — books &amp; Audible free trial inside." />
+  <meta name="twitter:image" content="https://casefloorplan.github.io/blockplot/avatar.png" />
+  <style>
+    :root {
+      --bg: #060a12;
+      --card: #0e1829;
+      --card-2: #13203a;
+      --line: rgba(255, 255, 255, 0.09);
+      --ink: #eef3fb;
+      --muted: #93a3ba;
+      --gold: #f6c453;
+      --gold-2: #e79f2c;
+      --cyan: #4ad9ec;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(900px 520px at 50% -12%, rgba(246, 196, 83, 0.16), transparent 62%),
+        radial-gradient(820px 480px at 50% 112%, rgba(74, 217, 236, 0.13), transparent 62%),
+        linear-gradient(180deg, #070c16 0%, #05080f 100%);
+      background-attachment: fixed;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: clamp(30px, 8vw, 58px) 20px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+    .avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #0b1526;
+      border: 2px solid rgba(246, 196, 83, 0.55);
+      box-shadow: 0 0 0 6px rgba(246, 196, 83, 0.08), 0 0 30px rgba(74, 217, 236, 0.22), 0 14px 32px rgba(0, 0, 0, 0.55);
+    }
+    h1 {
+      margin: 4px 0 0;
+      font-size: clamp(2rem, 9vw, 2.45rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      background: linear-gradient(180deg, #ffffff 20%, #f5d27c 115%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .tagline {
+      margin: 0;
+      max-width: 30ch;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: linear-gradient(180deg, #ffd76b 0%, var(--gold-2) 100%);
+      color: #1a1206;
+      text-decoration: none;
+      font-size: 1.02rem;
+      font-weight: 800;
+      box-shadow: 0 10px 30px rgba(231, 159, 44, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-primary:hover { box-shadow: 0 12px 36px rgba(231, 159, 44, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-ico { font-size: 1.22rem; line-height: 1; }
+    .btn-label { flex: 1; line-height: 1.25; }
+    .btn-arrow { font-weight: 700; opacity: 0.65; }
+    .fineprint {
+      margin: 8px 2px 0;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 12px 2px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+    .section-label::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(74, 217, 236, 0.4), transparent);
+    }
+    .book-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(74, 217, 236, 0.28);
+      background: linear-gradient(180deg, var(--card-2), var(--card));
+      color: var(--ink);
+      text-decoration: none;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .book-card:hover { border-color: rgba(74, 217, 236, 0.55); }
+    .book-card:active { transform: scale(0.99); }
+    .book-text { flex: 1; min-width: 0; }
+    .book-title { display: block; font-weight: 700; font-size: 1rem; line-height: 1.35; }
+    .book-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 0.85rem; }
+    .book-arrow { color: var(--cyan); font-size: 1.15rem; line-height: 1; }
+    .yt-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .yt-link span { color: var(--muted); font-weight: 500; }
+    .yt-link:hover { border-color: rgba(255, 255, 255, 0.2); }
+    footer { margin-top: auto; padding-top: 10px; text-align: center; }
+    .disclosure { margin: 0; font-size: 0.78rem; color: var(--muted); }
+    .copy { margin: 6px 0 0; font-size: 0.72rem; color: rgba(147, 163, 186, 0.6); }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <img class="avatar" src="avatar.png" width="92" height="92" alt="BlockPlot logo — a blocky 3D book with a glowing golden keyhole" />
+      <h1>BlockPlot</h1>
+      <p class="tagline">Mystery, thriller &amp; dark fiction in 60-second blocky 3D stories.</p>
+    </header>
+
+    <section aria-label="Audible free trial">
+      <a class="btn-primary" href="https://www.amazon.com/hz/audible/mlp/membership/premiumplus?tag=blockplotbo02-20" target="_blank" rel="nofollow sponsored noopener">
+        <span class="btn-ico" aria-hidden="true">🎧</span>
+        <span class="btn-label">Try Audible Free (30-Day Trial)</span>
+        <span class="btn-arrow" aria-hidden="true">→</span>
+      </a>
+      <p class="fineprint">New customers only · Cancel anytime · Opens on Amazon.com</p>
+    </section>
+
+    <section aria-labelledby="featured-books">
+      <h2 class="section-label" id="featured-books">Featured Books</h2>
+      <a class="book-card" href="https://www.amazon.com/Then-There-Were-None/dp/0062073486?tag=blockplotbo02-20" target="_blank" rel="nofollow sponsored noopener">
+        <span class="book-text">
+          <span class="book-title">🏝️ And Then There Were None — Agatha Christie</span>
+          <span class="book-sub">EP.01 · Locked-room classic mystery</span>
+        </span>
+        <span class="book-arrow" aria-hidden="true">→</span>
+      </a>
+    </section>
+
+    <a class="yt-link" href="https://www.youtube.com/@BlockPlotBooks" target="_blank" rel="noopener">
+      ▶ Watch on YouTube <span>@BlockPlotBooks</span>
+    </a>
+
+    <footer>
+      <p class="disclosure">As an Amazon Associate I earn from qualifying purchases.</p>
+      <p class="copy">© 2026 BlockPlot</p>
+    </footer>
+  </main>
+</body>
+</html>
